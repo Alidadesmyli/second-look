@@ -1,0 +1,74 @@
+name: Second Look V2 (manual)
+on:
+  workflow_dispatch:
+    inputs:
+      stage:
+        description: "Select a check. Evaluation downloads public data and includes all earlier checks."
+        type: choice
+        required: true
+        default: synthetic
+        options:
+          - synthetic
+          - evaluate
+
+permissions:
+  contents: read
+
+concurrency:
+  group: second-look-v2
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+      PYTHONNOUSERSITE: "1"
+      UV_THREADPOOL_SIZE: "1"
+      OMP_NUM_THREADS: "1"
+    steps:
+      - name: Read the selected revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Test synthetic cases without benchmark data
+        run: |
+          python3 --version
+          python3 -m unittest discover -s v2 -p 'test_*.py' -v
+      - name: Prepare the Parquet reader
+        if: inputs.stage == 'evaluate'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Validate the published inputs and V1 hashes
+        if: inputs.stage == 'evaluate'
+        run: |
+          npm ci --ignore-scripts --no-fund --no-audit
+          python3 -I scripts/fetch.py
+          node --single-threaded --v8-pool-size=1 --max-old-space-size=160 scripts/prepare.mjs
+          git diff --exit-code -- results/inputs.json
+      - name: Check one fold before evaluation
+        if: inputs.stage == 'evaluate'
+        run: /usr/bin/time -v python3 v2/evaluate.py smoke v2-output --revision "$GITHUB_SHA"
+      - name: Evaluate serially and validate before rendering
+        if: inputs.stage == 'evaluate'
+        run: |
+          /usr/bin/time -v python3 v2/evaluate.py evaluate v2-output --revision "$GITHUB_SHA"
+          python3 v2/render.py v2-output
+          git diff --exit-code
+      - name: Save aggregates and the offline dashboard for review
+        if: inputs.stage == 'evaluate'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: second-look-v2
+          retention-days: 1
+          if-no-files-found: error
+          path: |
+            v2-output/counts.csv
+            v2-output/deletions.csv
+            v2-output/inputs.json
+            v2-output/summary.json
+            v2-output/verification.json
+            v2-output/index.html

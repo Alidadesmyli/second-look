@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Second Look · When should an AI judge try again?</title>
+<style>
+  :root{--ink:#172e2a;--sub:#4c615b;--green:#086958;--line:#d3ded7;--mint:#e7f2eb}
+  *{box-sizing:border-box}
+  body{margin:0 auto;width:min(1050px,91%);color:var(--ink);background:#faf9f5;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+  [hidden]{display:none!important}
+  h1,h2,p,fieldset{margin:0}
+  h1,h2,.gap{font:normal clamp(36px,4.6vw,55px)/1.07 Georgia,serif;letter-spacing:-.042em;text-wrap:balance}
+  h2{font-size:clamp(25px,2.7vw,31px)}
+  p{color:var(--sub);margin-top:10px;max-width:79ch}
+  strong{color:var(--ink)}
+  header,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:22px 0;color:var(--sub);font-size:14px}
+  header{border-bottom:1px solid var(--line);margin-bottom:40px}
+  .brand{display:flex;align-items:center;gap:9px;color:var(--ink);font:bold 23px Georgia,serif;letter-spacing:-.045em}
+  .intro{font-size:18px;margin:16px 0 30px}
+  .box{border:1px solid #c9d6ce;background:white;border-radius:16px;overflow:hidden}
+  #pending{background:var(--mint);padding:clamp(24px,4vw,40px)}
+  .controls{display:flex;gap:28px;flex-wrap:wrap;background:var(--mint);padding:24px 30px}
+  fieldset{padding:0;border:none;min-width:0;flex:1}
+  legend{padding:0;font-size:14px;font-weight:650;margin-bottom:8px}
+  .choices{display:flex;background:white;border:1px solid #c4d6ca;padding:4px;border-radius:10px}
+  label{position:relative;flex:1}
+  input{position:absolute;margin:0;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+  label span{display:block;border-radius:6px;min-width:64px;text-align:center;padding:9px 5px;font-weight:600;font-size:14px;white-space:nowrap}
+  label:hover span{background:#eef6ef}
+  input:checked+span{color:white;background:var(--green)}
+  input:focus-visible+span{outline:3px solid #94522a;outline-offset:3px}
+  .content{padding:30px}
+  #contrast{display:flex;align-items:center;gap:24px;padding-bottom:24px;border-bottom:1px solid var(--line)}
+  .gap{color:var(--green);font-size:46px}
+  #contrast p,.small,table{font-size:14px}
+  #contrast p{margin-top:4px}
+  #comparison{min-width:0}
+  h2.results{font-size:25px;margin-top:24px}
+  .scroll{overflow-x:auto;margin-top:12px}
+  table{width:100%;border-collapse:collapse;min-width:660px}
+  th,td{font-weight:400;text-align:right;padding:10px 6px;border-bottom:1px solid #e3ebe5;white-space:nowrap}
+  thead th{color:var(--sub);font-size:13px;font-weight:600}
+  th:first-child{text-align:left;padding-left:0}
+  td:last-child,th:last-child{padding-right:0}
+  .bar{display:inline-block;width:clamp(70px,13vw,150px);background:#edf1ed;margin-right:8px;height:12px;border-radius:2px;overflow:hidden}
+  .bar i{display:block;height:100%;background:#7c9088}
+  .score{display:inline-block;width:49px;font-weight:650}
+  .group th{color:var(--green);font-size:13px;font-weight:650;padding:16px 0 6px}
+  .notes{display:grid;grid-template-columns:1fr 1fr;gap:6%;margin:36px 0}
+  .notes p{font-size:15px}
+  footer{border-top:1px solid var(--line);margin-bottom:16px}
+  @media(max-width:750px){
+    .notes{grid-template-columns:1fr;gap:24px}
+    .controls{display:grid;grid-template-columns:1fr;gap:14px}
+    .controls,.content{padding:20px}
+    #contrast{display:block}
+    #comparison{margin-top:7px}
+    header{margin-bottom:26px}
+    .brand{font-size:20px}
+    header,footer{font-size:12px}
+    .intro{font-size:16px}
+    .scroll{margin-right:-20px;padding-right:20px}
+  }
+  @media(forced-colors:active){input:checked+span{outline:2px solid CanvasText}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg width="35" height="32" viewBox="0 0 35 32" aria-hidden="true">
+      <path d="M3 3h18a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H10l-6 5v-5H3a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3Z" fill="#087360"/>
+      <path d="M14 11h18a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3h-1v5l-6-5H14a3 3 0 0 1-3-3V14a3 3 0 0 1 3-3Z" fill="#cd7441"/>
+      <path d="M11 19v-5a3 3 0 0 1 3-3h10v5a3 3 0 0 1-3 3Z" fill="#183d35"/>
+    </svg>
+    Second Look
+  </div>
+  <span>Study 2 · Repeat judgments</span>
+</header>
+<main>
+  <h1>When should an AI judge try again?</h1>
+  <p class="intro">An AI judge compares two answers. A repeat shows the same judge the answers in reverse order. Can we choose which grades to repeat so that people find more disagreements in a limited number of reviews?</p>
+  <section class="box" id="pending" role="status">
+    <h2>Awaiting verified results</h2>
+    <p>The study plan is ready. Once the results are verified, you can compare repeat strategies and change both budgets here. The planned comparison uses PandaLM with up to 10% human review and 20% repeat requests.</p>
+  </section>
+  <section class="box" id="explorer" hidden aria-label="Budget explorer">
+    <div class="controls">
+      <fieldset><legend>Benchmark</legend>
+        <div class="choices">
+          <label><input type="radio" name="dataset" value="pandalm" checked><span>PandaLM</span></label>
+          <label><input type="radio" name="dataset" value="mt_bench"><span>MT-Bench</span></label>
+        </div>
+      </fieldset>
+      <fieldset><legend>Human review limit</legend>
+        <div class="choices">
+          <label><input type="radio" name="review" value="5"><span>5%</span></label>
+          <label><input type="radio" name="review" value="10" checked><span>10%</span></label>
+          <label><input type="radio" name="review" value="20"><span>20%</span></label>
+        </div>
+      </fieldset>
+      <fieldset><legend>Repeat request limit</legend>
+        <div class="choices">
+          <label><input type="radio" name="repeat" value="10"><span>10%</span></label>
+          <label><input type="radio" name="repeat" value="20" checked><span>20%</span></label>
+          <label><input type="radio" name="repeat" value="40"><span>40%</span></label>
+        </div>
+      </fieldset>
+    </div>
+    <div class="content">
+      <div id="contrast" role="status" aria-atomic="true">
+        <div class="gap" id="gap"></div>
+        <div id="comparison"><strong id="headline"></strong><p id="context"></p></div>
+      </div>
+      <div id="results">
+        <h2 class="results" id="table-title">Disagreements found per 100 reviews</h2>
+        <p class="small">Bars run from 0 to 100. Capture is the percentage of all disagreements that the queue finds.</p>
+        <div class="scroll" tabindex="0" role="region" aria-label="Strategy comparison. Scroll sideways to see every column.">
+          <table aria-labelledby="table-title">
+            <thead><tr><th>Strategy</th><th>Per 100 reviews</th><th>Capture</th><th>Requests</th><th>Missing</th><th>Reviews</th><th>Found</th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <p class="small">Rates give each judge equal weight. Counts are panel totals averaged over ten seeds, so they can be fractional. Missing replies use up a request. Each judge’s batch gets whole slots rounded down.</p>
+      </div>
+    </div>
+  </section>
+  <div class="notes">
+    <section>
+      <h2>Two decisions</h2>
+      <p>First, choose grades to repeat. The learned rule estimates when a repeat might move a grade across the human review cutoff. Compare it with random requests and requests for the least confident grades.</p>
+      <p>Then rank grades by estimated risk of disagreement using the same rule for all three strategies. The original grade stays fixed. Human votes enter scoring only for the held-out cases.</p>
+    </section>
+    <section>
+      <h2>What this can tell us</h2>
+      <p>A disagreement means the original grade differs from the recorded human vote, including a tie. A difference in preference does not prove a factual error.</p>
+      <p>Both datasets informed the first study. PandaLM uses five folds grouped by prompt. The MT-Bench transfer check uses a rule fitted on PandaLM. An independent dataset would help test whether the findings generalise.</p>
+    </section>
+  </div>
+</main>
+<footer><span>Judgments from <a href="https://huggingface.co/datasets/CSML/DIAL">DIAL</a> by <a href="https://arxiv.org/abs/2609.31215">Cai et al.</a> · CC BY-NC 4.0</span><span>Offline research demo</span></footer>
+<script type="application/json" id="study">null</script>
+<script>
+(() => {
+  const el = id => document.getElementById(id);
+  const study = JSON.parse(el('study').textContent);
+  if (!study) return;
+  const selected = name => document.querySelector('input[name="' + name + '"]:checked').value;
+  const count = n => n.toLocaleString('en-US', {maximumFractionDigits: 1});
+  const signed = n => (n > 0 ? '+' : '') + n.toFixed(2);
+  function group(title) {
+    const th = document.createElement('th');
+    th.colSpan = 7;
+    th.textContent = title;
+    const row = el('rows').insertRow();
+    row.className = 'group';
+    row.appendChild(th);
+  }
+  function policy(name, p, color) {
+    const row = el('rows').insertRow();
+    const label = document.createElement('th');
+    label.textContent = name;
+    label.scope = 'row';
+    row.appendChild(label);
+    const cell = row.insertCell();
+    cell.innerHTML = '<span class="bar" aria-hidden="true"><i></i></span><span class="score"></span>';
+    cell.querySelector('i').style.width = p.yield_pct + '%';
+    if (color) cell.querySelector('i').style.background = color;
+    cell.querySelector('.score').textContent = p.yield_pct.toFixed(2);
+    row.insertCell().textContent = p.capture_pct == null ? 'N/A' : p.capture_pct.toFixed(1) + '%';
+    for (const key of ['attempts','missing','reviews','hits']) row.insertCell().textContent = count(p[key]);
+  }
+  function update() {
+    const key = selected('dataset'), review = +selected('review'), repeat = +selected('repeat');
+    const data = study[key];
+    const grid = data.grid.find(row => row.review === review && row.repeat === repeat);
+    const primary = key === 'pandalm' && review === 10 && repeat === 20;
+    el('rows').replaceChildren();
+    el('results').hidden = !grid;
+    if (!grid) {
+      el('gap').textContent = '';
+      el('headline').textContent = 'This combination has no verified result.';
+      el('context').textContent = 'Try a different budget.';
+      return;
+    }
+    const p = grid.policies;
+    el('gap').textContent = signed(p.learned.yield_pct - p.random.yield_pct);
+    el('headline').textContent = 'Disagreements per 100 reviews, learned requests minus random requests';
+    let note = primary ? 'Planned comparison.' : 'Exploratory comparison. The planned test uses PandaLM at 10% review and 20% repeats.';
+    if (primary && data.interval) {
+      const [lo, hi] = data.interval;
+      note += ' The approximate 95% interval runs from ' + signed(lo) + ' to ' + signed(hi) + '. ';
+      note += lo > 0 ? 'The learned rule found more disagreements in this replay.' :
+              hi < 0 ? 'The learned rule found fewer disagreements in this replay.' :
+              'The interval includes zero, so the direction is uncertain.';
+      note += ' The interval holds the fitted rules and judges fixed while leaving out one prompt group at a time.';
+    }
+    el('context').textContent = note;
+    group('Same repeat budget and final ranking rule');
+    policy('Learned requests', p.learned, '#086958');
+    policy('Random requests', p.random, '#bb5d2c');
+    policy('Low confidence first', p.confidence, '#526f87');
+    group('Cost comparisons outside the repeat budget');
+    policy('No repeats', p.none);
+    policy('Repeat every grade', p.all);
+    policy('Confidence alone', p.raw);
+  }
+  document.querySelectorAll('input').forEach(input => input.addEventListener('change', update));
+  update();
+  el('pending').hidden = true;
+  el('explorer').hidden = false;
+})();
+</script>
+</body>
+</html>

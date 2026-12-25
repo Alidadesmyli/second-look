@@ -1,6 +1,17 @@
 # Second Look V2 · Spending a limited second-judgment budget
 
-**Status · plan and protocol committed. Data and policy modules written, execution deferred.** Version 1 is preserved at [65059d9](https://github.com/Alidadesmyli/second-look/tree/65059d9). This page records the sequence and acceptance checks. A step becomes complete only after its evidence is checked.
+**Status · implementation prepared, first execution deferred.** Version 1 is preserved at [65059d9](https://github.com/Alidadesmyli/second-look/tree/65059d9). No V2 performance results exist. A step becomes complete only after its evidence is checked.
+
+| Stage | Current evidence | Remaining work |
+| --- | --- | --- |
+| 01–02 | [Plan](https://github.com/Alidadesmyli/second-look/commit/159bf6a) and [protocol](https://github.com/Alidadesmyli/second-look/commit/38762e9) committed before implementation | Complete |
+| 03–05 | [Cohort and policy code](https://github.com/Alidadesmyli/second-look/commit/565065e) reviewed by inspection | Validate on the pinned data |
+| 06 | 17 synthetic test cases written across three files | Run and review tests, then check one fold |
+| 07 | [Evaluation code](evaluate.py) covers the budget grid and paired prompt deletions | Run and inspect the estimates |
+| 08 | [Independent checker](check.py) and [blind review procedure](AUDIT.md) prepared | Check saved estimates and perform a real manual audit |
+| 09 | [Dashboard template](demo.html), [build instructions](README.md) and [manual workflow](../.github/workflows/second-look-v2.yml) prepared | Verify rendering and write the empirical report |
+
+**Resume point.** Start with synthetic tests once an execution environment is approved. The GitHub workflow is manual only. No test, training, benchmark replay or browser rendering has run for V2. The unchecked boxes below refer to evidence still required, including code that has been written but never executed.
 
 ## 1. Decision and boundaries
 
@@ -60,6 +71,8 @@ The main advance over V1 is a learned rule that estimates when more information 
 **Exit check** — test by hand that a useful, uncertain repeat can outrank an uninformative high-risk case. The controls spend the same request budget.
 
 ### 06 · Validate before real-data evaluation
+
+Static review tightened the malformed-input fixtures to reject the intended error, checked that unavailable repeats retain their cost, and added a [direct comparison](test_evaluate.py) between replaying all folds and replacing just the affected fold. These are inspection findings. A passing run is still required.
 
 - [ ] Run the synthetic tests in a safe environment. Check the smallest real batch, including coverage and resource use, before expanding.
 - [ ] Independently verify the key formulas and budget accounting. Review the data flow for leakage, especially missing repeats and prompt reuse.

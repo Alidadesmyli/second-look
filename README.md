@@ -2,6 +2,8 @@
 
 **If people can check just one in ten AI grades, which grades should they see first?**
 
+**V2 in development** · [Selective repeat judgments](v2/README.md) asks which 20% of grades deserve a second call. The evaluation code is awaiting its first run. All results below are from V1.
+
 [Download the offline demo](demo/index.html) · [Read the two-page research note](output/pdf/Second-Look.pdf) · [Check the protocol](docs/protocol.md) · [Reproduce the study](docs/reproduce.md)
 
 On GitHub, open the demo file, choose **Download raw file** and open the saved HTML in a browser. The demo runs offline.
