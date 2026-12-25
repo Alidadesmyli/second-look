@@ -1,6 +1,6 @@
 # Second Look V2 · Spending a limited second-judgment budget
 
-**Status · plan and protocol prepared. Implementation follows.** Version 1 is preserved at [65059d9](https://github.com/Alidadesmyli/second-look/tree/65059d9). This page records the sequence and acceptance checks. A step becomes complete only after its evidence is checked.
+**Status · plan and protocol committed. Data and policy modules written, execution deferred.** Version 1 is preserved at [65059d9](https://github.com/Alidadesmyli/second-look/tree/65059d9). This page records the sequence and acceptance checks. A step becomes complete only after its evidence is checked.
 
 ## 1. Decision and boundaries
 
@@ -31,6 +31,8 @@ The main advance over V1 is a learned rule that estimates when more information 
 
 ### 03 · Verify data boundaries
 
+[Input checks and splitter](cohort.py) · [synthetic data checks](test_cohort.py) · execution pending
+
 - [ ] Use the two existing derived CSVs and V1 digests. Check grid dimensions, canonical label vocabulary, plausible confidence, unique record and judge keys, prompt identity and consistent human labels.
 - [ ] Count excluded initial grades, missing repeats, exact prompt overlaps and eligible rows by judge. Publish only aggregate checks.
 - [ ] Split by exact prompt before fitting. Test that all answer pairs and judges for a prompt travel together. Exclude overlapping test prompts from transfer fitting.
@@ -39,8 +41,10 @@ The main advance over V1 is a learned rule that estimates when more information 
 
 ### 04 · Implement the replay simulator
 
-- [ ] Separate visible information, a repeat-response lookup and the scoring labels. Make requests from visible cases and fitted training counts only.
-- [ ] Enforce hard integer limits on each decision batch. Charge failed lookups, prevent duplicate calls and fill residual review slots with the common fallback ranking.
+[Simulator](policy.py) · [independent test cases](test_policy.py) · execution pending
+
+- [x] Separate visible information, a repeat-response lookup and the scoring labels. Make requests from visible cases and fitted training counts only.
+- [x] Enforce hard integer limits on each decision batch. Charge failed lookups, prevent duplicate calls and fill residual review slots with the common fallback ranking.
 - [ ] Save enough aggregate counters to check attempts, missing responses, reviews and hits. Use stable IDs only for tie resolution.
 - [ ] Hand-check a tiny queue. Change every hidden response and human label, then verify that the request set is unchanged. Change only unrequested responses and verify that the final queue is unchanged.
 
@@ -48,7 +52,7 @@ The main advance over V1 is a learned rule that estimates when more information 
 
 ### 05 · Fit the decision rule and controls
 
-- [ ] Estimate disagreement risk before and after a repeat from training counts by judge, original confidence and tie status.
+- [x] Implement the estimator for disagreement risk before and after a repeat from training counts by judge, original confidence and tie status.
 - [ ] Estimate the value of an additional judgment around the human review cutoff. Check zero information, no training examples and unavailable responses.
 - [ ] Compare the learned allocation with uniform random requests and low-confidence requests using the same final ranking. Include no requests, all requests and raw confidence as references.
 - [ ] Average common, predetermined tie-breaking seeds. Do not count them as independent observations.
