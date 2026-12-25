@@ -1,0 +1,13 @@
+node_modules/
+.env
+.env.*
+.vendor/
+.cache/
+data/raw/
+data/*.csv
+__pycache__/
+.DS_Store
+
+tmp/
+output/*.zip
+docs/interview.md

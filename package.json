@@ -1,0 +1,9 @@
+{
+  "name": "review-budget-study",
+  "private": true,
+  "type": "module",
+  "description": "Small, offline evaluation of LLM judgment triage",
+  "dependencies": {
+    "hyparquet": "1.35.3"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "pandalm": {
+    "records": 945,
+    "groups": 164,
+    "judges": 22,
+    "human_ties": 103,
+    "expected_rows": 41580,
+    "observed_rows": 41213,
+    "missing_rows": 367,
+    "original": 20601,
+    "swapped": 20612,
+    "both_bad_original": 0,
+    "both_bad_swapped": 0,
+    "invalid_confidence_on_valid_original": 0,
+    "csv_sha256": "75f69e85c0cba288300a31ff2fa9587d3827cf9d0beca5593c3900973826f15d"
+  },
+  "mt_bench": {
+    "records": 1199,
+    "groups": 80,
+    "judges": 22,
+    "human_ties": 357,
+    "expected_rows": 52756,
+    "observed_rows": 51561,
+    "missing_rows": 1195,
+    "original": 25788,
+    "swapped": 25773,
+    "both_bad_original": 2,
+    "both_bad_swapped": 1,
+    "invalid_confidence_on_valid_original": 0,
+    "csv_sha256": "5b623a749b7cc600318783e8dfa280158fdc9961f47532041b762c5eb156e608"
+  }
+}
