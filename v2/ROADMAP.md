@@ -1,6 +1,6 @@
 # Second Look V2 · Spending a limited second-judgment budget
 
-**Status · planning complete, implementation next.** Version 1 is preserved at [65059d9](https://github.com/Alidadesmyli/second-look/tree/65059d9). This page records the sequence and acceptance checks. A step becomes complete only after its evidence is checked.
+**Status · plan and protocol prepared. Implementation follows.** Version 1 is preserved at [65059d9](https://github.com/Alidadesmyli/second-look/tree/65059d9). This page records the sequence and acceptance checks. A step becomes complete only after its evidence is checked.
 
 ## 1. Decision and boundaries
 
@@ -22,10 +22,10 @@ The main advance over V1 is a learned rule that estimates when more information 
 
 ### 02 · Freeze the protocol
 
-- [ ] Define the eligible population using original information. Keep missing reverse responses in the pool and charge attempted requests.
-- [ ] Fix fold assignment by prompt, cross-benchmark overlap handling, policy inputs, smoothing, budgets, ties, seeds and the primary contrast before scoring.
-- [ ] Specify the comparison for each of three possible outcomes. A loss, a near tie and a gain should all be reportable.
-- [ ] Record which findings are exploratory. Both benchmarks have been examined in V1.
+- [x] Define the [eligible population](PROTOCOL.md) using original information. Keep missing reverse responses in the pool and charge attempted requests.
+- [x] Fix fold assignment by prompt, cross-benchmark overlap handling, policy inputs, smoothing, budgets, ties, seeds and the primary contrast before scoring.
+- [x] Specify the comparison for each of three possible outcomes. A loss, a near tie and a gain should all be reportable.
+- [x] Record which findings are exploratory. Both benchmarks have been examined in V1.
 
 **Exit check** — an independent reader can reproduce one decision from a small count table. A saved protocol revision precedes scoring.
 
