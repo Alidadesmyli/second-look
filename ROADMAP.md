@@ -1,6 +1,6 @@
 # Second Look research roadmap
 
-**Version 1 is complete.** The next study is a proposal. Its methods and results are separate from the [original protocol](docs/protocol.md).
+**Version 1 is complete.** [Version 2 is in development](v2/ROADMAP.md). Its methods and results are separate from the [original protocol](docs/protocol.md).
 
 ## Version 1 · Which grades deserve human review?
 
@@ -21,7 +21,7 @@
 - The [fixed-queue breakdown](results/diagnostic.json) was added **after** observing the sensitivity to tied human votes. It explains how the observed difference splits across outcomes. It cannot establish why the two datasets differ.
 - The original offline rerun reproduced all 13 aggregate files and the dashboard byte for byte. The dashboard and PDF subsequently received editorial updates. The numerical estimates remain unchanged.
 
-## Proposed version 2 · When is a second judgment worth requesting?
+## Version 2 · When is a second judgment worth requesting?
 
 **Question.** Suppose people still review 100 of every 1,000 grades, but the system can request only 200 additional judgments. Can it recover more disagreements than spending those 200 requests at random?
 

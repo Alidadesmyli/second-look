@@ -48,7 +48,7 @@ The review budget matters too. In the [demo](demo/index.html), switch to MT-Benc
 
 | Start here | What it contains |
 | --- | --- |
-| [Roadmap](ROADMAP.md) | Completed checks and a proposed study of when to request a second judgment |
+| [Roadmap](ROADMAP.md) | Completed checks and the [V2 implementation plan](v2/ROADMAP.md) |
 | [Analysis plan](docs/protocol.md) | Local plan written before scoring, including the primary contrast and tie handling |
 | [Reproduction guide](docs/reproduce.md) | Resource limits, source revision, commands and metric definitions |
 | [Preparation](scripts/prepare.mjs) and [analysis](scripts/study.py) | Validation, eligibility, review queues and uncertainty |
