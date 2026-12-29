@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Second Look · Which AI grades deserve human review?</title>
+<meta name="author" content="Alidad Esmaeilijah">
+<meta name="description" content="Explore four ways to prioritise human review of AI judgements on MT-Bench and PandaLM. Change the budget and compare the results.">
+<meta property="og:title" content="Second Look · Which AI grades deserve human review?">
+<meta property="og:description" content="If people can check just one grade in ten, which should they review? Explore the results from 22 AI judges.">
+<meta property="og:url" content="https://alidadesmyli.github.io/second-look/">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://alidadesmyli.github.io/second-look/review.png">
+<meta property="og:image:alt" content="MT-Bench disagreements per 100 reviews at 10% capacity. Reversing answer order finds 65.9, compared with 45.1 at random.">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="627">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  :root {
+    --ink: #172e2a;
+    --subtle: #526661;
+    --green: #086958;
+    --paper: #faf9f5;
+    --line: #d3ddd7;
+    --mint: #e8f2eb;
+    --serif: Georgia, 'Times New Roman', serif;
+  }
+  * { box-sizing: border-box }
+  body {
+    margin: 0;
+    color: var(--ink);
+    background: var(--paper);
+    font: 16px/1.48 -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+  }
+  [hidden] { display: none !important }
+  h1, h2, p, fieldset, dl, dd { margin: 0 }
+  button, input { font: inherit }
+  a, button { color: var(--green); text-underline-offset: .21em }
+  a:hover, button:hover { color: #093b31 }
+  :focus-visible, .tabs input:focus-visible + span {
+    outline: 3px solid #92501c; outline-offset: 4px;
+  }
+  .wrap { width: min(1120px, 91%); margin: 0 auto }
+  .masthead, .brand, .between {
+    display: flex; align-items: center; justify-content: space-between; gap: .75rem;
+  }
+  .masthead { padding: 22px 0; border-bottom: 1px solid var(--line) }
+  .brand { gap: .55rem; font: bold 23px/1.2 var(--serif); letter-spacing: -.05em }
+  .masthead a { font-size: 14px; text-decoration: none; font-weight: 600 }
+  .masthead a:hover { text-decoration: underline }
+  .masthead a span { padding-left: 4px }
+  .masthead { flex-wrap: wrap }
+  .masthead nav { display:flex; align-items:center; flex-wrap:wrap; gap:8px 20px }
+  .masthead .next { border:1px solid #a6c5b8; padding:7px 12px; border-radius:8px }
+  .masthead .next:hover { background:var(--mint) }
+  .credit { font-size:14px; color:var(--subtle); margin-bottom:12px }
+  .credit a { color:inherit }
+  .hero { padding: clamp(32px, 4vw, 52px) 0 32px }
+  h1, h2, .big, .delta { font-family: var(--serif); font-weight: 400; line-height: 1.1 }
+  h1 { font-size: clamp(38px, 4.65vw, 60px); letter-spacing: -.052em; text-wrap: balance }
+  .hero p { color: var(--subtle); font-size: clamp(17px, 1.45vw, 20px); margin-top: 14px; max-width: 77ch }
+  .board {
+    display: grid; grid-template-columns: minmax(302px, 32%) minmax(0, 1fr);
+    border: 1px solid #c9d6ce; border-radius: 18px; overflow: hidden; background: #fff;
+  }
+  .controls, .chart { padding: clamp(24px, 2.8vw, 38px) }
+  .controls { background: var(--mint); border-right: 1px solid var(--line) }
+  .label { font-size: 14px; font-weight: 650 }
+  fieldset { border: 0; min-width: 0; padding: 0 }
+  legend { padding: 0 }
+  .tabs {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: #fff;
+    border: 1px solid #ccd9d1; border-radius: 10px; padding: 4px; margin: 10px 0 0;
+  }
+  .tabs label { position: relative; cursor: pointer }
+  .tabs input { position: absolute; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer }
+  .tabs span { display: block; padding: 9px 0; text-align: center; border-radius: 7px; font-size: 14px; font-weight: 600 }
+  .tabs label:hover span { background: #f3f6f3 }
+  .tabs input:checked + span { background: var(--green); color: white }
+  .budget { border-top: 1px solid #c7d9cf; margin-top: 26px; padding-top: 24px }
+  #reset {
+    border: 0; padding: 3px 0; cursor: pointer; background: none;
+    font-size: 13px; font-weight: 550; text-decoration: underline;
+  }
+  #reset:disabled { visibility: hidden }
+  .big { display: block; font-size: 58px; color: var(--green); margin: 7px 0 1px; letter-spacing: -.055em }
+  #capacity {
+    --pos: 31%;
+    appearance: none; width: 100%; height: 32px; cursor: pointer;
+    display: block; margin: 0; padding: 0; border: 0;
+    background: linear-gradient(90deg, var(--green) var(--pos), #bed3c8 var(--pos)) center / 100% 5px no-repeat;
+    accent-color: var(--green);
+  }
+  #capacity::-webkit-slider-thumb {
+    appearance: none; height: 20px; width: 20px; background: var(--green); border-radius: 50%;
+    border: 3px solid white; box-shadow: 0 0 0 1px var(--green);
+  }
+  #capacity::-moz-range-thumb {
+    height: 15px; width: 15px; background: var(--green); border-radius: 50%;
+    border: 3px solid white; box-shadow: 0 0 0 1px var(--green);
+  }
+  .scale { color: var(--subtle); font-size: 12px; display: flex; justify-content: space-between }
+  #grid { display: block; margin: 24px 0 12px; width: 100%; max-height: 68px }
+  .explain { font-size: 14px; color: var(--subtle) }
+  #workload strong { color: var(--ink) }
+  .chart { display: flex; flex-direction: column }
+  h2 { font-size: clamp(27px, 2.35vw, 33px); letter-spacing: -.037em; text-wrap: balance }
+  .chart > p { margin: 7px 0 20px }
+  .plot { --label: 116px; --value: 42px; --gap: 16px; flex-grow: 1; display: grid; gap: 8px; align-content: center }
+  .bar, .ticks {
+    display: grid;
+    grid-template-columns: var(--label) minmax(0, 1fr) var(--value);
+    align-items: center; gap: var(--gap);
+  }
+  .bar { min-height: 32px; font-size: 14px; font-weight: 550 }
+  .track { height: 18px; background: #eff2ee; overflow: hidden; border-radius: 3px; position: relative }
+  .track:after {
+    content: ''; position: absolute; inset: 0;
+    background: repeating-linear-gradient(to right, transparent 0, transparent calc(25% - 1px), #fff9 calc(25% - 1px), #fff9 25%);
+  }
+  .fill { height: 100%; width: 0; background: var(--color); border-radius: 3px }
+  .bar b { text-align: right; font-size: 17px; font-weight: 650 }
+  .ticks > div { grid-column: 2; position: relative; height: 15px; font-size: 11px; color: var(--subtle) }
+  .ticks span { position: absolute; transform: translateX(-50%) }
+  .group { color: var(--subtle); font-size: 12px; font-weight: 600; margin-bottom: -3px }
+  .group:not(:first-child) { margin-top: 7px }
+  .contrast {
+    border-top: 1px solid var(--line); padding-top: 19px; margin-top: 18px;
+    display: flex; gap: 20px; align-items: center; min-height: 82px;
+  }
+  .delta { font-size: 38px; letter-spacing: -.045em; color: var(--green) }
+  .contrast p { font-size: 15px; font-weight: 550; line-height: 1.4 }
+  .contrast .explain { display: block; margin-top: 4px; font-size: 13px }
+  .source { color: var(--subtle); margin: 15px 0 0; font-size: 13px; text-align: center }
+  .ties { margin-top: 40px; padding: 28px 0 0; border-top: 1px solid var(--line) }
+  .ties p { max-width: 88ch; margin-top: 10px; font-size: 15px; color:var(--subtle) }
+  .ties .label { font-size: 12px; color: var(--green); margin: 0 0 10px; text-transform: uppercase; letter-spacing: .08em }
+  table { width: 100%; margin-top: 14px; border-collapse: collapse; font-size: 15px }
+  td, th { text-align: right; border-bottom: 1px solid var(--line); padding: 11px 6px }
+  td:first-child, th:first-child { padding-left: 0; text-align: left }
+  thead th { font-size: 13px; color: var(--subtle) }
+  tbody th { font-weight: 500 }
+  tfoot { font-weight: 650; color: var(--green) }
+  @media(max-width:500px) { td, th, thead th { font-size:12px; padding:9px 3px } }
+  .notes {
+    margin-top: 48px; padding: 36px 0 42px; border-top: 1px solid var(--line);
+    display: grid; grid-template-columns: 1fr 1fr; gap: 7%;
+  }
+  .notes p, dl { margin-top: 14px; color: var(--subtle); font-size: 15px; line-height: 1.6 }
+  dl > div + div { margin-top: 8px }
+  dt, dd { display: inline }
+  dt { color: var(--ink); font-weight: 650; margin-right: .25em }
+  footer { margin-bottom: 36px; border-top: 1px solid var(--line); padding-top: 20px; font-size: 14px; color: var(--subtle) }
+  footer a { white-space: nowrap }
+  @media (max-width: 920px) {
+    .plot { --label: 110px; --value: 38px; --gap: 11px }
+    .controls, .chart { padding: 24px }
+    .contrast { gap: 15px }
+  }
+  @media (max-width: 800px) {
+    .board, .notes { grid-template-columns: 1fr }
+    .notes { gap: 25px; padding: 26px 0; margin-top: 32px }
+    .controls { border: 0; border-bottom: 1px solid var(--line) }
+    .budget { margin-top: 20px; padding-top: 18px }
+    .big { font-size: 44px; margin-top: 0 }
+    #grid { display: none }
+    #workload { margin-top: 12px }
+    .hero { padding: 28px 0 23px }
+    .hero p { margin-top: 10px }
+    .masthead { padding: 16px 0 }
+  }
+  @media (max-width: 500px) {
+    .controls, .chart { padding: 19px }
+    .brand { font-size: 20px }
+    .masthead a { font-size: 13px }
+    .plot { --label: 99px; --value: 34px; --gap: 9px }
+    .bar { font-size: 13px }
+    .bar b { font-size: 15px }
+    .track { height: 15px }
+    .contrast { align-items: flex-start }
+    .contrast p { font-size: 14px }
+    .delta { font-size: 32px }
+    .ticks span:nth-child(even) { display: none }
+  }
+  @media (forced-colors: active) {
+    .track, .tabs input:checked + span { border: 1px solid CanvasText }
+    .fill { background: CanvasText }
+    #capacity { appearance: auto }
+  }
+  @media print {
+    * { print-color-adjust: exact; -webkit-print-color-adjust: exact }
+    .masthead a, #reset { display: none }
+    .board, .notes { break-inside: avoid }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="masthead">
+    <div class="brand">
+      <svg width="35" height="32" viewBox="0 0 35 32" aria-hidden="true">
+        <path d="M3 3h18a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H10l-6 5v-5H3a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3Z" fill="#087360"/>
+        <path d="M14 11h18a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3h-1v5l-6-5H14a3 3 0 0 1-3-3V14a3 3 0 0 1 3-3Z" fill="#cd7441"/>
+        <path d="M11 19v-5a3 3 0 0 1 3-3h10v5a3 3 0 0 1-3 3Z" fill="#183d35"/>
+      </svg>
+      Second Look
+    </div>
+    <nav aria-label="Research">
+      <a href="#method">Method</a>
+      <a href="https://github.com/Alidadesmyli/second-look">Code &amp; data</a>
+      <a class="next" href="https://alidadesmyli.github.io/second-look/v2/">Study 2 · Repeat budget →</a>
+    </nav>
+  </header>
+  <main>
+    <div class="hero">
+      <div class="credit">Study 1 · Human review &nbsp;/&nbsp; <a href="https://github.com/Alidadesmyli">Alidad Esmaeilijah</a></div>
+      <h1>Which AI grades deserve a second look?</h1>
+      <p>An AI judge picks the better of two answers or calls a tie. When people can check only a few grades, which signal helps them find disagreements with human votes?</p>
+    </div>
+    <noscript>Enable JavaScript to explore the results.</noscript>
+    <p id="missing" role="alert" hidden>Results are unavailable. Rebuild the demo from the study files.</p>
+    <section class="board" aria-label="Review policy comparison" id="board" hidden>
+      <div class="controls">
+        <fieldset>
+          <legend class="label">Benchmark</legend>
+          <div class="tabs">
+            <label><input type="radio" name="benchmark" value="pandalm" checked><span>PandaLM</span></label>
+            <label><input type="radio" name="benchmark" value="mt_bench"><span>MT-Bench</span></label>
+          </div>
+        </fieldset>
+        <div class="budget">
+          <div class="between">
+            <label for="capacity" class="label">Human review budget</label>
+            <button type="button" id="reset" disabled>Reset to 10%</button>
+          </div>
+          <span class="big" id="rate" aria-hidden="true">10%</span>
+          <input type="range" min="1" max="30" step="1" value="10" id="capacity" aria-describedby="workload">
+          <div class="scale" aria-hidden="true"><span>1%</span><span>30%</span></div>
+          <svg id="grid" viewBox="0 0 280 70" aria-hidden="true"></svg>
+          <p class="explain" id="workload"></p>
+        </div>
+      </div>
+      <div class="chart">
+        <h2>Disagreements per 100 reviews</h2>
+        <p class="explain">Longer bars mean more of the reviewed grades differ from the human vote.</p>
+        <div class="plot" id="plot" aria-label="Expected disagreements per 100 reviews" role="group">
+          <div class="group">Two AI judgments per grade</div>
+          <div class="bar" style="--color:#086958">
+            <span>Another judge</span>
+            <div class="track" aria-hidden="true"><div class="fill"></div></div>
+            <b id="second"></b>
+          </div>
+          <div class="bar" style="--color:#bb5d2c">
+            <span>Reverse order</span>
+            <div class="track" aria-hidden="true"><div class="fill"></div></div>
+            <b id="swap"></b>
+          </div>
+          <div class="group">One AI judgment per grade</div>
+          <div class="bar" style="--color:#526f87">
+            <span>Low confidence</span>
+            <div class="track" aria-hidden="true"><div class="fill"></div></div>
+            <b id="confidence"></b>
+          </div>
+          <div class="bar" style="--color:#87948e">
+            <span>Random sample</span>
+            <div class="track" aria-hidden="true"><div class="fill"></div></div>
+            <b id="random"></b>
+          </div>
+          <div class="ticks" aria-hidden="true"><div>
+            <span style="left:0">0</span><span style="left:25%">25</span><span style="left:50%">50</span><span style="left:75%">75</span><span style="left:100%">100</span>
+          </div></div>
+        </div>
+        <div class="contrast" role="status" aria-atomic="true">
+          <span id="delta" class="delta" aria-hidden="true"></span>
+          <div><p id="comparison"></p><span id="uncertainty" class="explain"></span></div>
+        </div>
+      </div>
+    </section>
+    <p class="source" id="sample"></p>
+    <section class="ties" aria-labelledby="breakdown">
+      <p class="label">Follow-up analysis · fixed 10% budget</p>
+      <h2 id="breakdown">What changes when people call a tie?</h2>
+      <p id="detail"></p>
+      <table aria-label="Expected disagreements per 100 reviews at the original 10% budget">
+        <thead><tr><th>Human vote</th><th>Another judge</th><th>Reverse order</th><th>Difference</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">A or B wins</th><td id="decSecond"></td><td id="decSwap"></td><td id="decGap"></td></tr>
+          <tr><th scope="row">Tie</th><td id="tieSecond"></td><td id="tieSwap"></td><td id="tieGap"></td></tr>
+        </tbody>
+        <tfoot><tr><th scope="row">All votes</th><td id="totalSecond"></td><td id="totalSwap"></td><td id="totalGap"></td></tr></tfoot>
+      </table>
+      <p>Each row counts disagreements per 100 reviews in the full queue. The difference is another judge minus reverse order. Rounded entries may not sum exactly.</p>
+      <p id="rerank"></p>
+    </section>
+    <section class="notes" id="method" aria-label="Study method">
+      <div>
+        <h2>How the queues work</h2>
+        <dl>
+          <div><dt>Another judge</dt> <dd>Review a grade first if a different AI judge disagrees on the same answers.</dd></div>
+          <div><dt>Reverse order</dt> <dd>Ask the same judge again with the answers reversed. Prioritise a change in verdict after matching the answers back.</dd></div>
+          <div><dt>Low confidence</dt> <dd>Start with the lowest confidence the original judge reported on a scale of 1 to 5.</dd></div>
+          <div><dt>Random sample</dt> <dd>Give every eligible grade an equal chance of review.</dd></div>
+        </dl>
+      </div>
+      <div>
+        <h2>How to read the results</h2>
+        <p>Every strategy uses the same review budget and the same eligible cases within each pair of judges. We average across ordered pairs equally. When priorities tie, every grade in that group has the same chance of selection. This is why the expected counts can be fractional.</p>
+        <p>The target is the original grade. A disagreement with a recorded human vote can reflect a difference in preference. It does not prove a factual mistake. Equal numbers of AI calls can also cost different amounts.</p>
+        <p>At the planned 10% budget, the approximate 95% interval shows how sensitive the difference is to leaving out one prompt group at a time. The judges stay fixed. Other budgets are exploratory.</p>
+      </div>
+    </section>
+  </main>
+  <footer>Analysis of <a href="https://huggingface.co/datasets/CSML/DIAL">DIAL</a> judgments by <a href="https://arxiv.org/abs/2609.31215">Cai et al. (2026)</a> · <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a></footer>
+</div>
+<script>window.STUDY={"pandalm":{"name":"PandaLM","records":945,"groups":164,"judges":22,"pairs":462,"interval":[-1.7730324912441786,1.7574981343187785],"budgets":[{"budget":1,"random":34.74741465394564,"confidence":56.54792787587927,"swap":57.368013688431795,"second":57.360246509969095},{"budget":2,"random":34.74741465394564,"confidence":54.507754796334694,"swap":57.368013688431795,"second":57.360246509969095},{"budget":3,"random":34.74741465394564,"confidence":53.6407772240376,"swap":57.368013688431795,"second":57.360246509969095},{"budget":4,"random":34.74741465394564,"confidence":53.195516166768286,"swap":57.368013688431795,"second":57.360246509969095},{"budget":5,"random":34.74741465394564,"confidence":52.934317259458275,"swap":57.368013688431795,"second":57.360246509969095},{"budget":6,"random":34.74741465394564,"confidence":52.714151685884836,"swap":57.368013688431795,"second":57.360246509969095},{"budget":7,"random":34.74741465394564,"confidence":52.506879837445744,"swap":57.368013688431795,"second":57.360246509969095},{"budget":8,"random":34.74741465394564,"confidence":51.914551458098245,"swap":57.368013688431795,"second":57.360246509969095},{"budget":9,"random":34.74741465394564,"confidence":51.38072247235863,"swap":57.368013688431795,"second":57.360246509969095},{"budget":10,"random":34.74741465394564,"confidence":50.97267358756065,"swap":57.368013688431795,"second":57.360246509969095},{"budget":11,"random":34.74741465394564,"confidence":50.64674351564635,"swap":57.368013688431795,"second":57.360246509969095},{"budget":12,"random":34.74741465394564,"confidence":50.340022308140334,"swap":57.368013688431795,"second":57.360246509969095},{"budget":13,"random":34.74741465394564,"confidence":50.10650152130585,"swap":57.368013688431795,"second":57.360246509969095},{"budget":14,"random":34.74741465394564,"confidence":49.88837118865878,"swap":57.368013688431795,"second":57.360246509969095},{"budget":15,"random":34.74741465394564,"confidence":49.628333207851405,"swap":57.368013688431795,"second":57.360246509969095},{"budget":16,"random":34.74741465394564,"confidence":49.24324355349012,"swap":57.3623404163368,"second":57.360246509969095},{"budget":17,"random":34.74741465394564,"confidence":48.876315323244555,"swap":57.26940204797079,"second":57.360246509969095},{"budget":18,"random":34.74741465394564,"confidence":48.51492147924716,"swap":56.981753403766774,"second":57.360246509969095},{"budget":19,"random":34.74741465394564,"confidence":48.17297008862704,"swap":56.70052967821456,"second":57.35613197181441},{"budget":20,"random":34.74741465394564,"confidence":47.865213837068936,"swap":56.3508117499151,"second":57.340111496022644},{"budget":21,"random":34.74741465394564,"confidence":47.586767704706844,"swap":55.95028950436484,"second":57.30531335197108},{"budget":22,"random":34.74741465394564,"confidence":47.33363485710493,"swap":55.51063407424748,"second":57.2610803298539},{"budget":23,"random":34.74741465394564,"confidence":47.101447222982685,"swap":55.049369419218536,"second":57.18728019542384},{"budget":24,"random":34.74741465394564,"confidence":46.83845415531928,"swap":54.626543485442,"second":57.08175384655071},{"budget":25,"random":34.74741465394564,"confidence":46.57312690727247,"swap":54.236651770810774,"second":56.93932137076096},{"budget":26,"random":34.74741465394564,"confidence":46.33095772190774,"swap":53.84424508619304,"second":56.75747147903593},{"budget":27,"random":34.74741465394564,"confidence":46.14184545748995,"swap":53.42796438169016,"second":56.55632159346419},{"budget":28,"random":34.74741465394564,"confidence":46.000200857645765,"swap":52.937556175939235,"second":56.33348958929031},{"budget":29,"random":34.74741465394564,"confidence":45.854460650117765,"swap":52.4379160467104,"second":56.101725402821955},{"budget":30,"random":34.74741465394564,"confidence":45.6639102138315,"swap":51.946685360766764,"second":55.82986457502782}],"partition":{"human_decisive":{"swap":47.540734983966715,"second":48.03915852825593,"gap":0.4984235442892171},"human_tie":{"swap":9.827278704465085,"second":9.321087981713159,"gap":-0.506190722751926}},"ties":103,"decisive":{"random":32.03747404209101,"confidence":52.82308806806205,"swap":54.9739998090711,"second":56.55699010481575,"min_n":758,"max_n":842}},"mt_bench":{"name":"MT-Bench","records":1199,"groups":80,"judges":22,"pairs":462,"interval":[-4.568808769833326,-1.6563500320028046],"budgets":[{"budget":1,"random":45.08527966952473,"confidence":59.87011824754105,"swap":65.94755525259104,"second":62.83497585167298},{"budget":2,"random":45.08527966952473,"confidence":60.274782559572564,"swap":65.94755525259104,"second":62.83497585167298},{"budget":3,"random":45.08527966952473,"confidence":59.714536608061024,"swap":65.94755525259104,"second":62.83497585167298},{"budget":4,"random":45.08527966952473,"confidence":59.05865970079297,"swap":65.94755525259104,"second":62.83497585167298},{"budget":5,"random":45.08527966952473,"confidence":58.49852080992842,"swap":65.94755525259104,"second":62.83497585167298},{"budget":6,"random":45.08527966952473,"confidence":58.032864734073904,"swap":65.94755525259104,"second":62.83497585167298},{"budget":7,"random":45.08527966952473,"confidence":57.605971311483685,"swap":65.94755525259104,"second":62.83497585167298},{"budget":8,"random":45.08527966952473,"confidence":57.25497030164535,"swap":65.94755525259104,"second":62.83497585167298},{"budget":9,"random":45.08527966952473,"confidence":57.03515868249229,"swap":65.94755525259104,"second":62.83497585167298},{"budget":10,"random":45.08527966952473,"confidence":56.85229892347759,"swap":65.94755525259104,"second":62.83497585167298},{"budget":11,"random":45.08527966952473,"confidence":56.71034698745998,"swap":65.94755525259104,"second":62.83497585167298},{"budget":12,"random":45.08527966952473,"confidence":56.60058238992096,"swap":65.94755525259104,"second":62.83497585167298},{"budget":13,"random":45.08527966952473,"confidence":56.53863442620881,"swap":65.91663147918726,"second":62.83497585167298},{"budget":14,"random":45.08527966952473,"confidence":56.48834043399755,"swap":65.77689996482125,"second":62.83497585167298},{"budget":15,"random":45.08527966952473,"confidence":56.44987741332402,"swap":65.590839194108,"second":62.8215833725893},{"budget":16,"random":45.08527966952473,"confidence":56.42167880889327,"swap":65.4166569074708,"second":62.79184607179626},{"budget":17,"random":45.08527966952473,"confidence":56.405728252951896,"swap":65.13051667630386,"second":62.74916512090073},{"budget":18,"random":45.08527966952473,"confidence":56.31895646573146,"swap":64.78044317388506,"second":62.67000268857941},{"budget":19,"random":45.08527966952473,"confidence":56.21621710557744,"swap":64.2659518701178,"second":62.55924806149005},{"budget":20,"random":45.08527966952473,"confidence":56.11024632293404,"swap":63.78301824169001,"second":62.413853368307414},{"budget":21,"random":45.08527966952473,"confidence":56.009228461037836,"swap":63.280347142124,"second":62.25587289330791},{"budget":22,"random":45.08527966952473,"confidence":55.91591301945134,"swap":62.78461732269711,"second":62.07120780860911},{"budget":23,"random":45.08527966952473,"confidence":55.830116936297884,"swap":62.265071231702265,"second":61.8551170007779},{"budget":24,"random":45.08527966952473,"confidence":55.74504737926359,"swap":61.772476282024826,"second":61.63132057915669},{"budget":25,"random":45.08527966952473,"confidence":55.63565268497417,"swap":61.319288928321576,"second":61.399636783918126},{"budget":26,"random":45.08527966952473,"confidence":55.46244255418453,"swap":60.899183081019565,"second":61.16462592998473},{"budget":27,"random":45.08527966952473,"confidence":55.27948180967326,"swap":60.50655445461735,"second":60.9279936528199},{"budget":28,"random":45.08527966952473,"confidence":55.10640952489929,"swap":60.114385111384166,"second":60.69135344324151},{"budget":29,"random":45.08527966952473,"confidence":54.94527325976492,"swap":59.730521479413525,"second":60.448960819661345},{"budget":30,"random":45.08527966952473,"confidence":54.79487941230616,"swap":59.37224875624093,"second":60.19513073475895}],"partition":{"human_decisive":{"swap":33.05372980372076,"second":34.57015918406467,"gap":1.516429380343908},"human_tie":{"swap":32.89382544887028,"second":28.264816667608308,"gap":-4.629008781261973}},"ties":357,"decisive":{"random":29.67299802427082,"confidence":45.991318345490704,"swap":53.78706977785787,"second":54.21319727791504,"min_n":629,"max_n":842}}};</script>
+<script>
+  (() => {
+    'use strict';
+    const get = id => document.getElementById(id);
+    const slider = get('capacity');
+    const reset = get('reset');
+    const signed = n => (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n).toFixed(1);
+    const fmt = n => n.toLocaleString('en-US');
+    const studies = window.STUDY;
+    if (!studies || !studies.pandalm || !studies.mt_bench) {
+      get('missing').hidden = false;
+      return;
+    }
+    const dots = Array.from({length: 100}, (_, i) => {
+      const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      circle.setAttribute('cx', 7 + (i % 20) * 14);
+      circle.setAttribute('cy', 7 + Math.floor(i / 20) * 14);
+      circle.setAttribute('r', 4.4);
+      return get('grid').appendChild(circle);
+    });
+    function render() {
+      const key = document.querySelector('input[name="benchmark"]:checked').value;
+      const study = studies[key];
+      const {human_tie: tie, human_decisive: dec} = study.partition;
+      const full = study.budgets.find(item => item.budget === 10);
+      const gap2 = n => (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n).toFixed(2);
+      get('detail').textContent = 'On ' + study.name + ', people chose a tie in ' + study.ties + ' of ' + fmt(study.records) +
+        ' comparisons. We split the original 10% results by human vote after selecting grades. ' +
+        (key === 'pandalm' ? 'The two rows almost exactly cancel each other out.' :
+          'Reverse order finds more disagreements on ties. Another judge finds more on decisive votes.');
+      for (const [prefix, data] of [['dec',dec],['tie',tie],['total',full]]) {
+        get(prefix + 'Second').textContent = data.second.toFixed(2);
+        get(prefix + 'Swap').textContent = data.swap.toFixed(2);
+        get(prefix + 'Gap').textContent = gap2(data.second - data.swap);
+      }
+      get('rerank').textContent = 'If we exclude tied human votes first and rebuild the queues, another judge finds ' +
+        study.decisive.second.toFixed(2) + ' disagreements per 100 reviews and reverse order finds ' +
+        study.decisive.swap.toFixed(2) + '. This check uses human votes that would be unavailable at screening time.';
+      const budget = Number(slider.value);
+      const row = study.budgets.find(item => item.budget === budget);
+      const fraction = (budget - 1) / 29;
+      slider.style.setProperty('--pos', 'calc(' + fraction*100 + '% + ' + (10 - fraction*20) + 'px)');
+      slider.setAttribute('aria-valuetext', budget + ' percent');
+      get('rate').textContent = budget + '%';
+      reset.disabled = budget === 10;
+      dots.forEach((dot, i) => dot.setAttribute('fill', i < budget ? '#086958' : '#bdcfc4'));
+      const expected = yieldRate => (budget * yieldRate / 10).toFixed(1);
+      get('workload').innerHTML = 'For every 1,000 grades, people review <strong>' + budget * 10 +
+        '</strong>. Reversing answer order would flag about <strong>' + expected(row.swap) +
+        '</strong> disagreements for review, or <strong>' + (budget * row.swap / row.random).toFixed(1) +
+        '%</strong> of all disagreements. A random sample would find about <strong>' + expected(row.random) + '</strong>.';
+      for (const id of ['second', 'swap', 'confidence', 'random']) {
+        const label = get(id);
+        label.textContent = row[id].toFixed(1);
+        label.parentElement.querySelector('.fill').style.width = row[id] + '%';
+      }
+      const diff = row.second - row.swap;
+      const close = Math.abs(diff) < 0.05;
+      const amount = Math.abs(diff).toFixed(1);
+      get('delta').textContent = close ? '≈0' : signed(diff);
+      get('comparison').textContent = close
+        ? 'Another judge and reversing the order differ by less than 0.05 disagreements per 100 reviews.'
+        : 'Asking another judge finds ' + amount + (diff > 0 ? ' more' : ' fewer') + (amount === '1.0' ? ' disagreement' : ' disagreements') + ' per 100 reviews than reversing the order.';
+      get('uncertainty').textContent = budget === 10
+        ? '95% interval for the difference from ' + signed(study.interval[0]) + ' to ' + signed(study.interval[1]) + ' per 100 reviews.'
+        : 'Exploratory comparison at ' + budget + '%. Reset to 10% to see the uncertainty interval.';
+      get('sample').textContent = [
+        study.name + (key === 'pandalm' ? ' · primary study' : ' · replication'),
+        fmt(study.records) + ' source comparisons', fmt(study.groups) + ' prompt groups',
+        fmt(study.judges) + ' judges', fmt(study.pairs) + ' ordered pairs'
+      ].join('   ·   ');
+    }
+    document.querySelectorAll('input[name="benchmark"]').forEach(radio => radio.addEventListener('change', render));
+    slider.addEventListener('input', render);
+    reset.addEventListener('click', () => {
+      slider.value = '10';
+      render();
+      slider.focus();
+    });
+    if (new URLSearchParams(location.search).get('benchmark') === 'mt_bench') {
+      document.querySelector('input[value="mt_bench"]').checked = true;
+    }
+    render();
+    get('board').hidden = false;
+  })();
+</script>
+</body>
+</html>
