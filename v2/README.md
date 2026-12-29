@@ -29,7 +29,7 @@ These numbers illustrate [hand calculations](test_policy.py). Whether this idea 
 The [GitHub Actions workflow](../.github/workflows/second-look-v2.yml) has a manual dispatch trigger only. There are no push, pull-request or scheduled triggers. The job uses a standard hosted Linux runner, read-only repository access, one job at a time and an eight-minute timeout. A timeout limits execution, not account spending. Confirm the available allowance before a run. No repository write, deployment or automatic result publication is configured.
 
 - **synthetic** is the default selection. It runs only the Python test suite, without downloading a benchmark.
-- **evaluate** runs those tests first, downloads the pinned public inputs, checks the prepared files against the unchanged V1 audit, then checks one fold before the full serial evaluation. The smoke check verifies budgets and does not report performance. The output is accepted only if the independent calculations agree. A private artifact containing aggregates and the offline HTML is requested for one day.
+- **evaluate** runs those tests first, downloads the pinned public inputs, checks the prepared files against the unchanged V1 audit, then checks one fold before the full serial evaluation. The smoke check verifies budgets and does not report performance. The output is accepted only if the independent calculations agree. The workflow requests one day of retention for the aggregate results and offline HTML. Treat workflow logs and artifacts as public.
 
 The workflow does not start itself. Keep local runs deferred while the primary machine is on battery or experiencing resource pressure. No additional inference service is required.
 

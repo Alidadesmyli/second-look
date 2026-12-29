@@ -2,9 +2,9 @@
 
 **If people can check just one in ten AI grades, which grades should they see first?**
 
-**V2 in development** · [Selective repeat judgments](v2/README.md) asks which 20% of grades deserve a second call. The evaluation code is awaiting its first run. All results below are from V1.
+On MT-Bench, prioritizing cases where the AI judge changed its verdict after the answers switched places found an estimated **66 disagreements with human votes per 100 reviews**, compared with **45** for random selection. At a 10% review budget, even that strategy caught only **15% of all disagreements**.
 
-[Download the offline demo](demo/index.html) · [Read the two-page research note](output/pdf/Second-Look.pdf) · [Check the protocol](docs/protocol.md) · [Reproduce the study](docs/reproduce.md)
+[Read the two-page research note](output/pdf/Second-Look.pdf) · [Download the offline demo](demo/index.html) · [Check the protocol](docs/protocol.md) · [Reproduce the study](docs/reproduce.md)
 
 On GitHub, open the demo file, choose **Download raw file** and open the saved HTML in a browser. The demo runs offline.
 
@@ -47,6 +47,8 @@ The review budget matters too. In the [demo](demo/index.html), switch to MT-Benc
 - **Variation.** Averaging over partners, another judge beats reversal for [10 of 22 original graders on PandaLM](results/pandalm_primary.csv) and [9 of 22 on MT-Bench](results/mt_bench_primary.csv). An average across this panel is a starting point for choosing a policy.
 
 ## Project files
+
+All reported results are from V1. [V2, in development](v2/README.md), asks which 20% of grades deserve a second judgment. Its evaluation is awaiting its first run.
 
 | Start here | What it contains |
 | --- | --- |

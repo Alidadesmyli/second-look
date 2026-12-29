@@ -102,7 +102,7 @@ Static review tightened the malformed-input fixtures to reject the intended erro
 - [ ] Provide a two-budget view showing human capacity, extra requests, yield and capture. Show only computed budget settings. Do not interpolate a result between settings.
 - [ ] Summarise the primary result and uncertainty, the strongest simple baseline, a failure case and practical limitations. Identify the conditions under which no second judgment is worth requesting.
 - [ ] Save reproducible commands, tests and a clear statement about the transfer data. Verify links, output provenance and the previous version.
-- [ ] Publish verified changes to the private repository and report exact status. No public release or paid service.
+- [ ] Publish verified V2 results in the repository and report which checks have passed. Keep raw judgments and working notes private. Use no paid services.
 
 **Exit check** — a reader can trace the headline comparison to saved counts, identify what remains untested and reproduce it without running an LLM.
 
