@@ -4,9 +4,11 @@
 
 On MT-Bench, prioritizing cases where the AI judge changed its verdict after the answers switched places found an estimated **66 disagreements with human votes per 100 reviews**, compared with **45** for random selection. At a 10% review budget, even that strategy caught only **15% of all disagreements**.
 
-[Read the two-page research note](output/pdf/Second-Look.pdf) · [Download the offline demo](demo/index.html) · [Check the protocol](docs/protocol.md) · [Reproduce the study](docs/reproduce.md)
+[**Try the live demo**](https://alidadesmyli.github.io/second-look/?benchmark=mt_bench) · [Read the two-page research note](output/pdf/Second-Look.pdf) · [Check the protocol](docs/protocol.md) · [Reproduce the study](docs/reproduce.md)
 
-On GitHub, open the demo file, choose **Download raw file** and open the saved HTML in a browser. The demo runs offline.
+**What if a second judgment is expensive?** In [Study 2](v2/README.md), I limited repeats to 20% of grades. A learned rule found 1.57 more disagreements per 100 human reviews than requesting repeats at random on PandaLM. The approximate 95% interval runs from −0.04 to +3.18, so the advantage is uncertain. [Change both budgets in the second demo](https://alidadesmyli.github.io/second-look/v2/).
+
+## Study 1 · Choosing what people review
 
 An AI judge compares two answers to the same question. A review team has time to inspect only a small fraction of its grades. This project tests four ways to spend that budget using existing judgments from [DIAL](https://huggingface.co/datasets/CSML/DIAL). The target is a disagreement between the **original** AI grade and the recorded human vote. A human vote expresses a preference and can itself be disputed.
 
@@ -36,7 +38,7 @@ The [input audit](results/inputs.json) counts 103 human ties in 945 PandaLM comp
 1. **Keep the queues fixed.** An [exploratory breakdown](results/diagnostic.json) splits the MT-Bench result by human vote after selection. Reversing order finds 4.63 more disagreements involving a human tie per 100 total reviews. Another judge finds 1.52 more involving a decisive human vote. The net advantage for reversal is 3.11. On PandaLM the two contributions almost cancel.
 2. **Rebuild the queues.** The planned sensitivity check removes human ties first and spends 10% of the smaller pool. Another judge now leads by 1.58 per 100 on PandaLM and 0.43 on MT-Bench. These descriptive differences use human labels that a review team would lack at screening time. The exercise cannot show that ties caused the cross-benchmark difference.
 
-The review budget matters too. In the [demo](demo/index.html), switch to MT-Bench and move from 10% to 30%. At 30%, the second judge finds 60.20 disagreements per 100 reviews and reversal finds 59.37. This comparison is exploratory. The 10% result remains the planned test.
+The review budget matters too. In the [MT-Bench demo](https://alidadesmyli.github.io/second-look/?benchmark=mt_bench), move from 10% to 30%. At 30%, the second judge finds 60.20 disagreements per 100 reviews and reversal finds 59.37. This comparison is exploratory. The 10% result remains the planned test.
 
 ## What is being compared?
 
@@ -48,7 +50,9 @@ The review budget matters too. In the [demo](demo/index.html), switch to MT-Benc
 
 ## Project files
 
-All reported results are from V1. [V2, in development](v2/README.md), asks which 20% of grades deserve a second judgment. Its evaluation is awaiting its first run.
+Study 1 compares four review strategies. [Study 2](v2/README.md) asks which grades deserve a second judgment before anyone sees it. The two studies use different eligible cases and averaging rules. Compare policies within each study.
+
+Both demos also run offline. Open the [first](demo/index.html) or [second](v2/demo/index.html) HTML file on GitHub, choose **Download raw file** and open the saved file in a browser.
 
 | Start here | What it contains |
 | --- | --- |

@@ -1,0 +1,235 @@
+{
+  "audit": {
+    "mt_bench": {
+      "anthropic-claude-haiku-4.5-batch-direct": {
+        "eligible": 1045,
+        "excluded": 154,
+        "missing_repeat": 71
+      },
+      "google-gemini-3.1-flash-lite-batch-minimal": {
+        "eligible": 1199,
+        "excluded": 0,
+        "missing_repeat": 0
+      },
+      "ollama-deepseek-r1-1.5b-low": {
+        "eligible": 1091,
+        "excluded": 108,
+        "missing_repeat": 94
+      },
+      "ollama-deepseek-r1-14b-low": {
+        "eligible": 1153,
+        "excluded": 46,
+        "missing_repeat": 34
+      },
+      "ollama-deepseek-r1-32b-low": {
+        "eligible": 1174,
+        "excluded": 25,
+        "missing_repeat": 26
+      },
+      "ollama-deepseek-r1-70b-low": {
+        "eligible": 1188,
+        "excluded": 11,
+        "missing_repeat": 8
+      },
+      "ollama-deepseek-r1-7b-low": {
+        "eligible": 1190,
+        "excluded": 9,
+        "missing_repeat": 10
+      },
+      "ollama-deepseek-r1-8b-low": {
+        "eligible": 1009,
+        "excluded": 190,
+        "missing_repeat": 106
+      },
+      "ollama-gemma-3-27b-direct": {
+        "eligible": 1199,
+        "excluded": 0,
+        "missing_repeat": 0
+      },
+      "ollama-gemma-3n-e4b-direct": {
+        "eligible": 1199,
+        "excluded": 0,
+        "missing_repeat": 0
+      },
+      "ollama-glm-4.7-flash-direct": {
+        "eligible": 1199,
+        "excluded": 0,
+        "missing_repeat": 0
+      },
+      "ollama-glm-4.7-flash-thinking": {
+        "eligible": 1172,
+        "excluded": 27,
+        "missing_repeat": 16
+      },
+      "ollama-glm4-9b-direct": {
+        "eligible": 1199,
+        "excluded": 0,
+        "missing_repeat": 0
+      },
+      "ollama-gpt-oss-20b-low": {
+        "eligible": 1199,
+        "excluded": 0,
+        "missing_repeat": 0
+      },
+      "ollama-llama-3.3-70b-direct": {
+        "eligible": 1198,
+        "excluded": 1,
+        "missing_repeat": 1
+      },
+      "ollama-mistral-small-3.2-24b-direct": {
+        "eligible": 1199,
+        "excluded": 0,
+        "missing_repeat": 0
+      },
+      "ollama-phi4-14b-direct": {
+        "eligible": 1199,
+        "excluded": 0,
+        "missing_repeat": 0
+      },
+      "ollama-qwen3-30b-a3b-direct": {
+        "eligible": 1199,
+        "excluded": 0,
+        "missing_repeat": 0
+      },
+      "ollama-qwen3-30b-a3b-low": {
+        "eligible": 1183,
+        "excluded": 16,
+        "missing_repeat": 6
+      },
+      "ollama-stablelm2-12b-direct": {
+        "eligible": 1194,
+        "excluded": 5,
+        "missing_repeat": 3
+      },
+      "ollama-starling-lm-7b-direct": {
+        "eligible": 1199,
+        "excluded": 0,
+        "missing_repeat": 0
+      },
+      "openai-gpt-4.1-nano-batch-direct": {
+        "eligible": 1199,
+        "excluded": 0,
+        "missing_repeat": 0
+      }
+    },
+    "overlapping_prompts": 0,
+    "pandalm": {
+      "anthropic-claude-haiku-4.5-batch-direct": {
+        "eligible": 887,
+        "excluded": 58,
+        "missing_repeat": 15
+      },
+      "google-gemini-3.1-flash-lite-batch-minimal": {
+        "eligible": 945,
+        "excluded": 0,
+        "missing_repeat": 0
+      },
+      "ollama-deepseek-r1-1.5b-low": {
+        "eligible": 904,
+        "excluded": 41,
+        "missing_repeat": 27
+      },
+      "ollama-deepseek-r1-14b-low": {
+        "eligible": 930,
+        "excluded": 15,
+        "missing_repeat": 26
+      },
+      "ollama-deepseek-r1-32b-low": {
+        "eligible": 931,
+        "excluded": 14,
+        "missing_repeat": 8
+      },
+      "ollama-deepseek-r1-70b-low": {
+        "eligible": 942,
+        "excluded": 3,
+        "missing_repeat": 11
+      },
+      "ollama-deepseek-r1-7b-low": {
+        "eligible": 931,
+        "excluded": 14,
+        "missing_repeat": 7
+      },
+      "ollama-deepseek-r1-8b-low": {
+        "eligible": 906,
+        "excluded": 39,
+        "missing_repeat": 26
+      },
+      "ollama-gemma-3-27b-direct": {
+        "eligible": 945,
+        "excluded": 0,
+        "missing_repeat": 0
+      },
+      "ollama-gemma-3n-e4b-direct": {
+        "eligible": 945,
+        "excluded": 0,
+        "missing_repeat": 0
+      },
+      "ollama-glm-4.7-flash-direct": {
+        "eligible": 945,
+        "excluded": 0,
+        "missing_repeat": 0
+      },
+      "ollama-glm-4.7-flash-thinking": {
+        "eligible": 943,
+        "excluded": 2,
+        "missing_repeat": 0
+      },
+      "ollama-glm4-9b-direct": {
+        "eligible": 945,
+        "excluded": 0,
+        "missing_repeat": 0
+      },
+      "ollama-gpt-oss-20b-low": {
+        "eligible": 945,
+        "excluded": 0,
+        "missing_repeat": 0
+      },
+      "ollama-llama-3.3-70b-direct": {
+        "eligible": 945,
+        "excluded": 0,
+        "missing_repeat": 0
+      },
+      "ollama-mistral-small-3.2-24b-direct": {
+        "eligible": 945,
+        "excluded": 0,
+        "missing_repeat": 0
+      },
+      "ollama-phi4-14b-direct": {
+        "eligible": 943,
+        "excluded": 2,
+        "missing_repeat": 0
+      },
+      "ollama-qwen3-30b-a3b-direct": {
+        "eligible": 945,
+        "excluded": 0,
+        "missing_repeat": 0
+      },
+      "ollama-qwen3-30b-a3b-low": {
+        "eligible": 945,
+        "excluded": 0,
+        "missing_repeat": 0
+      },
+      "ollama-stablelm2-12b-direct": {
+        "eligible": 944,
+        "excluded": 1,
+        "missing_repeat": 0
+      },
+      "ollama-starling-lm-7b-direct": {
+        "eligible": 945,
+        "excluded": 0,
+        "missing_repeat": 0
+      },
+      "openai-gpt-4.1-nano-batch-direct": {
+        "eligible": 945,
+        "excluded": 0,
+        "missing_repeat": 0
+      }
+    }
+  },
+  "data": {
+    "mt_bench": "5b623a749b7cc600318783e8dfa280158fdc9961f47532041b762c5eb156e608",
+    "pandalm": "75f69e85c0cba288300a31ff2fa9587d3827cf9d0beca5593c3900973826f15d"
+  },
+  "python": "3.12.3",
+  "revision": "40570024f4edd7be41c1cfc61fd7231648de4078"
+}

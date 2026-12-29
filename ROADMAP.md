@@ -1,6 +1,6 @@
 # Second Look research roadmap
 
-**Version 1 is complete.** [Version 2 is in development](v2/ROADMAP.md). Its methods and results are separate from the [original protocol](docs/protocol.md).
+**Both benchmark studies have been run and checked.** [Version 2 results](v2/README.md) follow a separate [protocol](v2/PROTOCOL.md). A blinded human audit and an independent external test remain open.
 
 ## Version 1 · Which grades deserve human review?
 
@@ -22,6 +22,8 @@
 - The original offline rerun reproduced all 13 aggregate files and the dashboard byte for byte. The dashboard and PDF subsequently received editorial updates. The numerical estimates remain unchanged.
 
 ## Version 2 · When is a second judgment worth requesting?
+
+The [automated run](https://github.com/Alidadesmyli/second-look/actions/runs/52559107663) completed the replay and its arithmetic checks. The [estimated difference](v2/results/verification.json) on PandaLM is +1.57 per 100 reviews, with an approximate 95% interval of −0.04 to +3.18. See the [interactive results](https://alidadesmyli.github.io/second-look/v2/) and [remaining work](v2/ROADMAP.md).
 
 **Question.** Suppose people still review 100 of every 1,000 grades, but the system can request only 200 additional judgments. Can it recover more disagreements than spending those 200 requests at random?
 

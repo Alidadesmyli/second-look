@@ -4,7 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
-<title>Second Look · Human review of AI grades</title>
+<title>Second Look · Which AI grades deserve human review?</title>
+<meta name="author" content="Alidad Esmaeilijah">
+<meta name="description" content="Explore four ways to prioritise human review of AI judgements on MT-Bench and PandaLM. Change the budget and compare the results.">
+<meta property="og:title" content="Second Look · Which AI grades deserve human review?">
+<meta property="og:description" content="If people can check just one grade in ten, which should they review? Explore the results from 22 AI judges.">
+<meta property="og:url" content="https://alidadesmyli.github.io/second-look/">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://alidadesmyli.github.io/second-look/review.png">
+<meta property="og:image:alt" content="MT-Bench disagreements per 100 reviews at 10% capacity. Reversing answer order finds 65.9, compared with 45.1 at random.">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="627">
+<meta name="twitter:card" content="summary_large_image">
 <style>
   :root {
     --ink: #172e2a;
@@ -41,6 +52,12 @@
   .masthead a { font-size: 14px; text-decoration: none; font-weight: 600 }
   .masthead a:hover { text-decoration: underline }
   .masthead a span { padding-left: 4px }
+  .masthead { flex-wrap: wrap }
+  .masthead nav { display:flex; align-items:center; flex-wrap:wrap; gap:8px 20px }
+  .masthead .next { border:1px solid #a6c5b8; padding:7px 12px; border-radius:8px }
+  .masthead .next:hover { background:var(--mint) }
+  .credit { font-size:14px; color:var(--subtle); margin-bottom:12px }
+  .credit a { color:inherit }
   .hero { padding: clamp(32px, 4vw, 52px) 0 32px }
   h1, h2, .big, .delta { font-family: var(--serif); font-weight: 400; line-height: 1.1 }
   h1 { font-size: clamp(38px, 4.65vw, 60px); letter-spacing: -.052em; text-wrap: balance }
@@ -191,10 +208,15 @@
       </svg>
       Second Look
     </div>
-    <a href="#method">How it works <span aria-hidden="true">↓</span></a>
+    <nav aria-label="Research">
+      <a href="#method">Method</a>
+      <a href="https://github.com/Alidadesmyli/second-look">Code &amp; data</a>
+      <a class="next" href="https://alidadesmyli.github.io/second-look/v2/">Study 2 · Repeat budget →</a>
+    </nav>
   </header>
   <main>
     <div class="hero">
+      <div class="credit">Study 1 · Human review &nbsp;/&nbsp; <a href="https://github.com/Alidadesmyli">Alidad Esmaeilijah</a></div>
       <h1>Which AI grades deserve a second look?</h1>
       <p>An AI judge picks the better of two answers or calls a tie. When people can check only a few grades, which signal helps them find disagreements with human votes?</p>
     </div>
@@ -342,8 +364,9 @@
       dots.forEach((dot, i) => dot.setAttribute('fill', i < budget ? '#086958' : '#bdcfc4'));
       const expected = yieldRate => (budget * yieldRate / 10).toFixed(1);
       get('workload').innerHTML = 'For every 1,000 grades, people review <strong>' + budget * 10 +
-        '</strong>. With another judge, they would find about <strong>' + expected(row.second) +
-        '</strong> disagreements, compared with <strong>' + expected(row.random) + '</strong> at random.';
+        '</strong>. Reversing answer order would flag about <strong>' + expected(row.swap) +
+        '</strong> disagreements for review, or <strong>' + (budget * row.swap / row.random).toFixed(1) +
+        '%</strong> of all disagreements. A random sample would find about <strong>' + expected(row.random) + '</strong>.';
       for (const id of ['second', 'swap', 'confidence', 'random']) {
         const label = get(id);
         label.textContent = row[id].toFixed(1);
@@ -372,6 +395,9 @@
       render();
       slider.focus();
     });
+    if (new URLSearchParams(location.search).get('benchmark') === 'mt_bench') {
+      document.querySelector('input[value="mt_bench"]').checked = true;
+    }
     render();
     get('board').hidden = false;
   })();

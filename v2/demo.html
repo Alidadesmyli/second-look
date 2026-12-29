@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Second Look · When should an AI judge try again?</title>
+<meta name="author" content="Alidad Esmaeilijah">
+<meta name="description" content="Explore how a limited budget for repeat AI judgements affects a human review queue. Compare six strategies across two datasets.">
+<meta property="og:title" content="Second Look · When should an AI judge try again?">
+<meta property="og:description" content="Change the budget for repeat judgements and human review, then compare how many disagreements each strategy finds.">
+<meta property="og:url" content="https://alidadesmyli.github.io/second-look/v2/">
 <style>
   :root{--ink:#172e2a;--sub:#4c615b;--green:#086958;--line:#d3ded7;--mint:#e7f2eb}
   *{box-sizing:border-box}
@@ -15,7 +20,13 @@
   p{color:var(--sub);margin-top:10px;max-width:79ch}
   strong{color:var(--ink)}
   header,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:22px 0;color:var(--sub);font-size:14px}
-  header{border-bottom:1px solid var(--line);margin-bottom:40px}
+  header{border-bottom:1px solid var(--line);margin-bottom:40px;flex-wrap:wrap}
+  a{color:var(--green);text-underline-offset:.21em}
+  nav{display:flex;align-items:center;flex-wrap:wrap;gap:8px 20px}
+  nav a{text-decoration:none;font-size:14px;font-weight:600}
+  nav a:hover{text-decoration:underline}
+  .credit{font-size:14px;color:var(--sub);margin-bottom:12px}
+  .credit a{color:inherit}
   .brand{display:flex;align-items:center;gap:9px;color:var(--ink);font:bold 23px Georgia,serif;letter-spacing:-.045em}
   .intro{font-size:18px;margin:16px 0 30px}
   .box{border:1px solid #c9d6ce;background:white;border-radius:16px;overflow:hidden}
@@ -75,14 +86,18 @@
     </svg>
     Second Look
   </div>
-  <span>Study 2 · Repeat judgments</span>
+  <nav aria-label="Research">
+    <a href="https://alidadesmyli.github.io/second-look/">← Study 1 · Human review</a>
+    <a href="https://github.com/Alidadesmyli/second-look/tree/main/v2">Code &amp; data</a>
+  </nav>
 </header>
 <main>
+  <div class="credit">Study 2 · Repeat judgments &nbsp;/&nbsp; <a href="https://github.com/Alidadesmyli">Alidad Esmaeilijah</a></div>
   <h1>When should an AI judge try again?</h1>
   <p class="intro">An AI judge compares two answers. A repeat shows the same judge the answers in reverse order. Can we choose which grades to repeat so that people find more disagreements in a limited number of reviews?</p>
   <section class="box" id="pending" role="status">
-    <h2>Awaiting verified results</h2>
-    <p>The study plan is ready. Once the results are verified, you can compare repeat strategies and change both budgets here. The planned comparison uses PandaLM with up to 10% human review and 20% repeat requests.</p>
+    <h2>Explore the verified results</h2>
+    <p>Enable JavaScript to change the budgets, or <a href="https://github.com/Alidadesmyli/second-look/tree/main/v2">read the analysis on GitHub</a>.</p>
   </section>
   <section class="box" id="explorer" hidden aria-label="Budget explorer">
     <div class="controls">
@@ -138,7 +153,7 @@
     </section>
   </div>
 </main>
-<footer><span>Judgments from <a href="https://huggingface.co/datasets/CSML/DIAL">DIAL</a> by <a href="https://arxiv.org/abs/2609.31215">Cai et al.</a> · CC BY-NC 4.0</span><span>Offline research demo</span></footer>
+<footer><span>Judgments from <a href="https://huggingface.co/datasets/CSML/DIAL">DIAL</a> by <a href="https://arxiv.org/abs/2609.31215">Cai et al.</a> · CC BY-NC 4.0</span><a href="https://github.com/Alidadesmyli/second-look/blob/main/v2/PROTOCOL.md">Study protocol</a></footer>
 <script type="application/json" id="study">null</script>
 <script>
 (() => {

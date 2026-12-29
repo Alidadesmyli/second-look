@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Second Look · When should an AI judge try again?</title>
+<meta name="author" content="Alidad Esmaeilijah">
+<meta name="description" content="Explore how a limited budget for repeat AI judgements affects a human review queue. Compare six strategies across two datasets.">
+<meta property="og:title" content="Second Look · When should an AI judge try again?">
+<meta property="og:description" content="Change the budget for repeat judgements and human review, then compare how many disagreements each strategy finds.">
+<meta property="og:url" content="https://alidadesmyli.github.io/second-look/v2/">
+<style>
+  :root{--ink:#172e2a;--sub:#4c615b;--green:#086958;--line:#d3ded7;--mint:#e7f2eb}
+  *{box-sizing:border-box}
+  body{margin:0 auto;width:min(1050px,91%);color:var(--ink);background:#faf9f5;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+  [hidden]{display:none!important}
+  h1,h2,p,fieldset{margin:0}
+  h1,h2,.gap{font:normal clamp(36px,4.6vw,55px)/1.07 Georgia,serif;letter-spacing:-.042em;text-wrap:balance}
+  h2{font-size:clamp(25px,2.7vw,31px)}
+  p{color:var(--sub);margin-top:10px;max-width:79ch}
+  strong{color:var(--ink)}
+  header,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:22px 0;color:var(--sub);font-size:14px}
+  header{border-bottom:1px solid var(--line);margin-bottom:40px;flex-wrap:wrap}
+  a{color:var(--green);text-underline-offset:.21em}
+  nav{display:flex;align-items:center;flex-wrap:wrap;gap:8px 20px}
+  nav a{text-decoration:none;font-size:14px;font-weight:600}
+  nav a:hover{text-decoration:underline}
+  .credit{font-size:14px;color:var(--sub);margin-bottom:12px}
+  .credit a{color:inherit}
+  .brand{display:flex;align-items:center;gap:9px;color:var(--ink);font:bold 23px Georgia,serif;letter-spacing:-.045em}
+  .intro{font-size:18px;margin:16px 0 30px}
+  .box{border:1px solid #c9d6ce;background:white;border-radius:16px;overflow:hidden}
+  #pending{background:var(--mint);padding:clamp(24px,4vw,40px)}
+  .controls{display:flex;gap:28px;flex-wrap:wrap;background:var(--mint);padding:24px 30px}
+  fieldset{padding:0;border:none;min-width:0;flex:1}
+  legend{padding:0;font-size:14px;font-weight:650;margin-bottom:8px}
+  .choices{display:flex;background:white;border:1px solid #c4d6ca;padding:4px;border-radius:10px}
+  label{position:relative;flex:1}
+  input{position:absolute;margin:0;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+  label span{display:block;border-radius:6px;min-width:64px;text-align:center;padding:9px 5px;font-weight:600;font-size:14px;white-space:nowrap}
+  label:hover span{background:#eef6ef}
+  input:checked+span{color:white;background:var(--green)}
+  input:focus-visible+span{outline:3px solid #94522a;outline-offset:3px}
+  .content{padding:30px}
+  #contrast{display:flex;align-items:center;gap:24px;padding-bottom:24px;border-bottom:1px solid var(--line)}
+  .gap{color:var(--green);font-size:46px}
+  #contrast p,.small,table{font-size:14px}
+  #contrast p{margin-top:4px}
+  #comparison{min-width:0}
+  h2.results{font-size:25px;margin-top:24px}
+  .scroll{overflow-x:auto;margin-top:12px}
+  table{width:100%;border-collapse:collapse;min-width:660px}
+  th,td{font-weight:400;text-align:right;padding:10px 6px;border-bottom:1px solid #e3ebe5;white-space:nowrap}
+  thead th{color:var(--sub);font-size:13px;font-weight:600}
+  th:first-child{text-align:left;padding-left:0}
+  td:last-child,th:last-child{padding-right:0}
+  .bar{display:inline-block;width:clamp(70px,13vw,150px);background:#edf1ed;margin-right:8px;height:12px;border-radius:2px;overflow:hidden}
+  .bar i{display:block;height:100%;background:#7c9088}
+  .score{display:inline-block;width:49px;font-weight:650}
+  .group th{color:var(--green);font-size:13px;font-weight:650;padding:16px 0 6px}
+  .notes{display:grid;grid-template-columns:1fr 1fr;gap:6%;margin:36px 0}
+  .notes p{font-size:15px}
+  footer{border-top:1px solid var(--line);margin-bottom:16px}
+  @media(max-width:750px){
+    .notes{grid-template-columns:1fr;gap:24px}
+    .controls{display:grid;grid-template-columns:1fr;gap:14px}
+    .controls,.content{padding:20px}
+    #contrast{display:block}
+    #comparison{margin-top:7px}
+    header{margin-bottom:26px}
+    .brand{font-size:20px}
+    header,footer{font-size:12px}
+    .intro{font-size:16px}
+    .scroll{margin-right:-20px;padding-right:20px}
+  }
+  @media(forced-colors:active){input:checked+span{outline:2px solid CanvasText}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg width="35" height="32" viewBox="0 0 35 32" aria-hidden="true">
+      <path d="M3 3h18a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H10l-6 5v-5H3a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3Z" fill="#087360"/>
+      <path d="M14 11h18a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3h-1v5l-6-5H14a3 3 0 0 1-3-3V14a3 3 0 0 1 3-3Z" fill="#cd7441"/>
+      <path d="M11 19v-5a3 3 0 0 1 3-3h10v5a3 3 0 0 1-3 3Z" fill="#183d35"/>
+    </svg>
+    Second Look
+  </div>
+  <nav aria-label="Research">
+    <a href="https://alidadesmyli.github.io/second-look/">← Study 1 · Human review</a>
+    <a href="https://github.com/Alidadesmyli/second-look/tree/main/v2">Code &amp; data</a>
+  </nav>
+</header>
+<main>
+  <div class="credit">Study 2 · Repeat judgments &nbsp;/&nbsp; <a href="https://github.com/Alidadesmyli">Alidad Esmaeilijah</a></div>
+  <h1>When should an AI judge try again?</h1>
+  <p class="intro">An AI judge compares two answers. A repeat shows the same judge the answers in reverse order. Can we choose which grades to repeat so that people find more disagreements in a limited number of reviews?</p>
+  <section class="box" id="pending" role="status">
+    <h2>Explore the verified results</h2>
+    <p>Enable JavaScript to change the budgets, or <a href="https://github.com/Alidadesmyli/second-look/tree/main/v2">read the analysis on GitHub</a>.</p>
+  </section>
+  <section class="box" id="explorer" hidden aria-label="Budget explorer">
+    <div class="controls">
+      <fieldset><legend>Benchmark</legend>
+        <div class="choices">
+          <label><input type="radio" name="dataset" value="pandalm" checked><span>PandaLM</span></label>
+          <label><input type="radio" name="dataset" value="mt_bench"><span>MT-Bench</span></label>
+        </div>
+      </fieldset>
+      <fieldset><legend>Human review limit</legend>
+        <div class="choices">
+          <label><input type="radio" name="review" value="5"><span>5%</span></label>
+          <label><input type="radio" name="review" value="10" checked><span>10%</span></label>
+          <label><input type="radio" name="review" value="20"><span>20%</span></label>
+        </div>
+      </fieldset>
+      <fieldset><legend>Repeat request limit</legend>
+        <div class="choices">
+          <label><input type="radio" name="repeat" value="10"><span>10%</span></label>
+          <label><input type="radio" name="repeat" value="20" checked><span>20%</span></label>
+          <label><input type="radio" name="repeat" value="40"><span>40%</span></label>
+        </div>
+      </fieldset>
+    </div>
+    <div class="content">
+      <div id="contrast" role="status" aria-atomic="true">
+        <div class="gap" id="gap"></div>
+        <div id="comparison"><strong id="headline"></strong><p id="context"></p></div>
+      </div>
+      <div id="results">
+        <h2 class="results" id="table-title">Disagreements found per 100 reviews</h2>
+        <p class="small">Bars run from 0 to 100. Capture is the percentage of all disagreements that the queue finds.</p>
+        <div class="scroll" tabindex="0" role="region" aria-label="Strategy comparison. Scroll sideways to see every column.">
+          <table aria-labelledby="table-title">
+            <thead><tr><th>Strategy</th><th>Per 100 reviews</th><th>Capture</th><th>Requests</th><th>Missing</th><th>Reviews</th><th>Found</th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <p class="small">Rates give each judge equal weight. Counts are panel totals averaged over ten seeds, so they can be fractional. Missing replies use up a request. Each judge’s batch gets whole slots rounded down.</p>
+      </div>
+    </div>
+  </section>
+  <div class="notes">
+    <section>
+      <h2>Two decisions</h2>
+      <p>First, choose grades to repeat. The learned rule estimates when a repeat might move a grade across the human review cutoff. Compare it with random requests and requests for the least confident grades.</p>
+      <p>Then rank grades by estimated risk of disagreement using the same rule for all three strategies. The original grade stays fixed. Human votes enter scoring only for the held-out cases.</p>
+    </section>
+    <section>
+      <h2>What this can tell us</h2>
+      <p>A disagreement means the original grade differs from the recorded human vote, including a tie. A difference in preference does not prove a factual error.</p>
+      <p>Both datasets informed the first study. PandaLM uses five folds grouped by prompt. The MT-Bench transfer check uses a rule fitted on PandaLM. An independent dataset would help test whether the findings generalise.</p>
+    </section>
+  </div>
+</main>
+<footer><span>Judgments from <a href="https://huggingface.co/datasets/CSML/DIAL">DIAL</a> by <a href="https://arxiv.org/abs/2609.31215">Cai et al.</a> · CC BY-NC 4.0</span><a href="https://github.com/Alidadesmyli/second-look/blob/main/v2/PROTOCOL.md">Study protocol</a></footer>
+<script type="application/json" id="study">{"pandalm":{"grid":[{"policies":{"all":{"achieved_repeat_pct":100.0,"achieved_review_pct":4.834716761322266,"attempts":20601.0,"available":7178.0,"capture_judges":22,"capture_pct":11.132292911266793,"hits":739.7,"missing":120.0,"n":20601.0,"reviews":996.0,"yield_pct":74.30241833061486},"confidence":{"achieved_repeat_pct":9.732537255473035,"achieved_review_pct":4.834716761322266,"attempts":2005.0,"available":7178.0,"capture_judges":22,"capture_pct":10.087674495362283,"hits":683.0,"missing":12.5,"n":20601.0,"reviews":996.0,"yield_pct":68.67955366833941},"learned":{"achieved_repeat_pct":9.732537255473035,"achieved_review_pct":4.834716761322266,"attempts":2005.0,"available":7178.0,"capture_judges":22,"capture_pct":10.646283968732876,"hits":714.5,"missing":12.2,"n":20601.0,"reviews":996.0,"yield_pct":71.81996119720175},"none":{"achieved_repeat_pct":0.0,"achieved_review_pct":4.834716761322266,"attempts":0.0,"available":7178.0,"capture_judges":22,"capture_pct":9.639525319196276,"hits":658.8,"missing":0.0,"n":20601.0,"reviews":996.0,"yield_pct":66.26745834110942},"random":{"achieved_repeat_pct":9.732537255473035,"achieved_review_pct":4.834716761322266,"attempts":2005.0,"available":7178.0,"capture_judges":22,"capture_pct":10.024391630466145,"hits":681.7,"missing":12.5,"n":20601.0,"reviews":996.0,"yield_pct":68.53815733397956},"raw":{"achieved_repeat_pct":0.0,"achieved_review_pct":4.834716761322266,"attempts":0.0,"available":7178.0,"capture_judges":22,"capture_pct":7.67200350787305,"hits":526.4,"missing":0.0,"n":20601.0,"reviews":996.0,"yield_pct":52.93499078874573}},"repeat":10,"review":5},{"policies":{"all":{"achieved_repeat_pct":100.0,"achieved_review_pct":4.834716761322266,"attempts":20601.0,"available":7178.0,"capture_judges":22,"capture_pct":11.132292911266793,"hits":739.7,"missing":120.0,"n":20601.0,"reviews":996.0,"yield_pct":74.30241833061486},"confidence":{"achieved_repeat_pct":19.80000970826659,"achieved_review_pct":4.834716761322266,"attempts":4079.0,"available":7178.0,"capture_judges":22,"capture_pct":10.553803025369621,"hits":709.1,"missing":24.6,"n":20601.0,"reviews":996.0,"yield_pct":71.29436917730878},"learned":{"achieved_repeat_pct":19.80000970826659,"achieved_review_pct":4.834716761322266,"attempts":4079.0,"available":7178.0,"capture_judges":22,"capture_pct":10.885828863945324,"hits":727.7,"missing":25.1,"n":20601.0,"reviews":996.0,"yield_pct":73.12429688663717},"none":{"achieved_repeat_pct":0.0,"achieved_review_pct":4.834716761322266,"attempts":0.0,"available":7178.0,"capture_judges":22,"capture_pct":9.639525319196276,"hits":658.8,"missing":0.0,"n":20601.0,"reviews":996.0,"yield_pct":66.26745834110942},"random":{"achieved_repeat_pct":19.80000970826659,"achieved_review_pct":4.834716761322266,"attempts":4079.0,"available":7178.0,"capture_judges":22,"capture_pct":10.33532931241496,"hits":699.7,"missing":25.3,"n":20601.0,"reviews":996.0,"yield_pct":70.327266665579},"raw":{"achieved_repeat_pct":0.0,"achieved_review_pct":4.834716761322266,"attempts":0.0,"available":7178.0,"capture_judges":22,"capture_pct":7.67200350787305,"hits":526.4,"missing":0.0,"n":20601.0,"reviews":996.0,"yield_pct":52.93499078874573}},"repeat":20,"review":5},{"policies":{"all":{"achieved_repeat_pct":100.0,"achieved_review_pct":4.834716761322266,"attempts":20601.0,"available":7178.0,"capture_judges":22,"capture_pct":11.132292911266793,"hits":739.7,"missing":120.0,"n":20601.0,"reviews":996.0,"yield_pct":74.30241833061486},"confidence":{"achieved_repeat_pct":39.799038881607686,"achieved_review_pct":4.834716761322266,"attempts":8199.0,"available":7178.0,"capture_judges":22,"capture_pct":10.966754451595653,"hits":733.5,"missing":47.3,"n":20601.0,"reviews":996.0,"yield_pct":73.71009475607785},"learned":{"achieved_repeat_pct":39.799038881607686,"achieved_review_pct":4.834716761322266,"attempts":8199.0,"available":7178.0,"capture_judges":22,"capture_pct":10.948383599407677,"hits":730.6,"missing":47.3,"n":20601.0,"reviews":996.0,"yield_pct":73.41353020441171},"none":{"achieved_repeat_pct":0.0,"achieved_review_pct":4.834716761322266,"attempts":0.0,"available":7178.0,"capture_judges":22,"capture_pct":9.639525319196276,"hits":658.8,"missing":0.0,"n":20601.0,"reviews":996.0,"yield_pct":66.26745834110942},"random":{"achieved_repeat_pct":39.799038881607686,"achieved_review_pct":4.834716761322266,"attempts":8199.0,"available":7178.0,"capture_judges":22,"capture_pct":10.680290952778224,"hits":718.5,"missing":49.6,"n":20601.0,"reviews":996.0,"yield_pct":72.19772024607028},"raw":{"achieved_repeat_pct":0.0,"achieved_review_pct":4.834716761322266,"attempts":0.0,"available":7178.0,"capture_judges":22,"capture_pct":7.67200350787305,"hits":526.4,"missing":0.0,"n":20601.0,"reviews":996.0,"yield_pct":52.93499078874573}},"repeat":40,"review":5},{"policies":{"all":{"achieved_repeat_pct":100.0,"achieved_review_pct":9.732537255473035,"attempts":20601.0,"available":7178.0,"capture_judges":22,"capture_pct":20.553791714612412,"hits":1373.8,"missing":120.0,"n":20601.0,"reviews":2005.0,"yield_pct":68.54145369804937},"confidence":{"achieved_repeat_pct":9.732537255473035,"achieved_review_pct":9.732537255473035,"attempts":2005.0,"available":7178.0,"capture_judges":22,"capture_pct":18.671875920374088,"hits":1266.2,"missing":12.5,"n":20601.0,"reviews":2005.0,"yield_pct":63.20110114471482},"learned":{"achieved_repeat_pct":9.732537255473035,"achieved_review_pct":9.732537255473035,"attempts":2005.0,"available":7178.0,"capture_judges":22,"capture_pct":19.351056126370935,"hits":1311.9,"missing":12.6,"n":20601.0,"reviews":2005.0,"yield_pct":65.48249162522765},"none":{"achieved_repeat_pct":0.0,"achieved_review_pct":9.732537255473035,"attempts":0.0,"available":7178.0,"capture_judges":22,"capture_pct":18.148370019488137,"hits":1238.0,"missing":0.0,"n":20601.0,"reviews":2005.0,"yield_pct":61.79440637801868},"random":{"achieved_repeat_pct":9.732537255473035,"achieved_review_pct":9.732537255473035,"attempts":2005.0,"available":7178.0,"capture_judges":22,"capture_pct":18.647677160195837,"hits":1268.2,"missing":12.5,"n":20601.0,"reviews":2005.0,"yield_pct":63.288409187388005},"raw":{"achieved_repeat_pct":0.0,"achieved_review_pct":9.732537255473035,"attempts":0.0,"available":7178.0,"capture_judges":22,"capture_pct":14.876001874580977,"hits":1021.7,"missing":0.0,"n":20601.0,"reviews":2005.0,"yield_pct":51.007021919113434}},"repeat":10,"review":10},{"policies":{"all":{"achieved_repeat_pct":100.0,"achieved_review_pct":9.732537255473035,"attempts":20601.0,"available":7178.0,"capture_judges":22,"capture_pct":20.553791714612412,"hits":1373.8,"missing":120.0,"n":20601.0,"reviews":2005.0,"yield_pct":68.54145369804937},"confidence":{"achieved_repeat_pct":19.80000970826659,"achieved_review_pct":9.732537255473035,"attempts":4079.0,"available":7178.0,"capture_judges":22,"capture_pct":19.31260745470476,"hits":1304.3,"missing":24.6,"n":20601.0,"reviews":2005.0,"yield_pct":65.10077586317091},"learned":{"achieved_repeat_pct":19.80000970826659,"achieved_review_pct":9.732537255473035,"attempts":4079.0,"available":7178.0,"capture_judges":22,"capture_pct":19.742285356520007,"hits":1335.4,"missing":24.5,"n":20601.0,"reviews":2005.0,"yield_pct":66.64064385375103},"none":{"achieved_repeat_pct":0.0,"achieved_review_pct":9.732537255473035,"attempts":0.0,"available":7178.0,"capture_judges":22,"capture_pct":18.148370019488137,"hits":1238.0,"missing":0.0,"n":20601.0,"reviews":2005.0,"yield_pct":61.79440637801868},"random":{"achieved_repeat_pct":19.80000970826659,"achieved_review_pct":9.732537255473035,"attempts":4079.0,"available":7178.0,"capture_judges":22,"capture_pct":19.20214110009908,"hits":1304.0,"missing":25.3,"n":20601.0,"reviews":2005.0,"yield_pct":65.07429687011704},"raw":{"achieved_repeat_pct":0.0,"achieved_review_pct":9.732537255473035,"attempts":0.0,"available":7178.0,"capture_judges":22,"capture_pct":14.876001874580977,"hits":1021.7,"missing":0.0,"n":20601.0,"reviews":2005.0,"yield_pct":51.007021919113434}},"repeat":20,"review":10},{"policies":{"all":{"achieved_repeat_pct":100.0,"achieved_review_pct":9.732537255473035,"attempts":20601.0,"available":7178.0,"capture_judges":22,"capture_pct":20.553791714612412,"hits":1373.8,"missing":120.0,"n":20601.0,"reviews":2005.0,"yield_pct":68.54145369804937},"confidence":{"achieved_repeat_pct":39.799038881607686,"achieved_review_pct":9.732537255473035,"attempts":8199.0,"available":7178.0,"capture_judges":22,"capture_pct":20.151360344275435,"hits":1354.2,"missing":47.3,"n":20601.0,"reviews":2005.0,"yield_pct":67.56620181350213},"learned":{"achieved_repeat_pct":39.799038881607686,"achieved_review_pct":9.732537255473035,"attempts":8199.0,"available":7178.0,"capture_judges":22,"capture_pct":20.22516913129897,"hits":1361.5,"missing":46.4,"n":20601.0,"reviews":2005.0,"yield_pct":67.93599676950399},"none":{"achieved_repeat_pct":0.0,"achieved_review_pct":9.732537255473035,"attempts":0.0,"available":7178.0,"capture_judges":22,"capture_pct":18.148370019488137,"hits":1238.0,"missing":0.0,"n":20601.0,"reviews":2005.0,"yield_pct":61.79440637801868},"random":{"achieved_repeat_pct":39.799038881607686,"achieved_review_pct":9.732537255473035,"attempts":8199.0,"available":7178.0,"capture_judges":22,"capture_pct":20.030232400964646,"hits":1351.4,"missing":49.6,"n":20601.0,"reviews":2005.0,"yield_pct":67.42770068351984},"raw":{"achieved_repeat_pct":0.0,"achieved_review_pct":9.732537255473035,"attempts":0.0,"available":7178.0,"capture_judges":22,"capture_pct":14.876001874580977,"hits":1021.7,"missing":0.0,"n":20601.0,"reviews":2005.0,"yield_pct":51.007021919113434}},"repeat":40,"review":10},{"policies":{"all":{"achieved_repeat_pct":100.0,"achieved_review_pct":19.80000970826659,"attempts":20601.0,"available":7178.0,"capture_judges":22,"capture_pct":37.20472879209294,"hits":2516.4,"missing":120.0,"n":20601.0,"reviews":4079.0,"yield_pct":61.717450360507726},"confidence":{"achieved_repeat_pct":9.732537255473035,"achieved_review_pct":19.80000970826659,"attempts":2005.0,"available":7178.0,"capture_judges":22,"capture_pct":33.09953572214282,"hits":2270.9,"missing":12.5,"n":20601.0,"reviews":4079.0,"yield_pct":55.71985047650937},"learned":{"achieved_repeat_pct":9.732537255473035,"achieved_review_pct":19.80000970826659,"attempts":2005.0,"available":7178.0,"capture_judges":22,"capture_pct":33.4509906437867,"hits":2299.5,"missing":13.7,"n":20601.0,"reviews":4079.0,"yield_pct":56.42110093628233},"none":{"achieved_repeat_pct":0.0,"achieved_review_pct":19.80000970826659,"attempts":0.0,"available":7178.0,"capture_judges":22,"capture_pct":32.574170464552665,"hits":2237.7,"missing":0.0,"n":20601.0,"reviews":4079.0,"yield_pct":54.90377700656206},"random":{"achieved_repeat_pct":9.732537255473035,"achieved_review_pct":19.80000970826659,"attempts":2005.0,"available":7178.0,"capture_judges":22,"capture_pct":33.32516087890405,"hits":2287.9,"missing":12.5,"n":20601.0,"reviews":4079.0,"yield_pct":56.131123037283},"raw":{"achieved_repeat_pct":0.0,"achieved_review_pct":19.80000970826659,"attempts":0.0,"available":7178.0,"capture_judges":22,"capture_pct":28.390525230136895,"hits":1950.2,"missing":0.0,"n":20601.0,"reviews":4079.0,"yield_pct":47.860134411577}},"repeat":10,"review":20},{"policies":{"all":{"achieved_repeat_pct":100.0,"achieved_review_pct":19.80000970826659,"attempts":20601.0,"available":7178.0,"capture_judges":22,"capture_pct":37.20472879209294,"hits":2516.4,"missing":120.0,"n":20601.0,"reviews":4079.0,"yield_pct":61.717450360507726},"confidence":{"achieved_repeat_pct":19.80000970826659,"achieved_review_pct":19.80000970826659,"attempts":4079.0,"available":7178.0,"capture_judges":22,"capture_pct":33.89053569709839,"hits":2322.0,"missing":24.6,"n":20601.0,"reviews":4079.0,"yield_pct":56.97853301597417},"learned":{"achieved_repeat_pct":19.80000970826659,"achieved_review_pct":19.80000970826659,"attempts":4079.0,"available":7178.0,"capture_judges":22,"capture_pct":34.232926426974196,"hits":2350.1,"missing":24.5,"n":20601.0,"reviews":4079.0,"yield_pct":57.664046548700206},"none":{"achieved_repeat_pct":0.0,"achieved_review_pct":19.80000970826659,"attempts":0.0,"available":7178.0,"capture_judges":22,"capture_pct":32.574170464552665,"hits":2237.7,"missing":0.0,"n":20601.0,"reviews":4079.0,"yield_pct":54.90377700656206},"random":{"achieved_repeat_pct":19.80000970826659,"achieved_review_pct":19.80000970826659,"attempts":4079.0,"available":7178.0,"capture_judges":22,"capture_pct":33.96822958347432,"hits":2329.6,"missing":25.3,"n":20601.0,"reviews":4079.0,"yield_pct":57.14902215775616},"raw":{"achieved_repeat_pct":0.0,"achieved_review_pct":19.80000970826659,"attempts":0.0,"available":7178.0,"capture_judges":22,"capture_pct":28.390525230136895,"hits":1950.2,"missing":0.0,"n":20601.0,"reviews":4079.0,"yield_pct":47.860134411577}},"repeat":20,"review":20},{"policies":{"all":{"achieved_repeat_pct":100.0,"achieved_review_pct":19.80000970826659,"attempts":20601.0,"available":7178.0,"capture_judges":22,"capture_pct":37.20472879209294,"hits":2516.4,"missing":120.0,"n":20601.0,"reviews":4079.0,"yield_pct":61.717450360507726},"confidence":{"achieved_repeat_pct":39.799038881607686,"achieved_review_pct":19.80000970826659,"attempts":8199.0,"available":7178.0,"capture_judges":22,"capture_pct":35.4661757419626,"hits":2421.9,"missing":47.3,"n":20601.0,"reviews":4079.0,"yield_pct":59.42200555702251},"learned":{"achieved_repeat_pct":39.799038881607686,"achieved_review_pct":19.80000970826659,"attempts":8199.0,"available":7178.0,"capture_judges":22,"capture_pct":35.467946358544815,"hits":2425.9,"missing":44.8,"n":20601.0,"reviews":4079.0,"yield_pct":59.518124679977674},"none":{"achieved_repeat_pct":0.0,"achieved_review_pct":19.80000970826659,"attempts":0.0,"available":7178.0,"capture_judges":22,"capture_pct":32.574170464552665,"hits":2237.7,"missing":0.0,"n":20601.0,"reviews":4079.0,"yield_pct":54.90377700656206},"random":{"achieved_repeat_pct":39.799038881607686,"achieved_review_pct":19.80000970826659,"attempts":8199.0,"available":7178.0,"capture_judges":22,"capture_pct":35.27239026765196,"hits":2412.5,"missing":49.6,"n":20601.0,"reviews":4079.0,"yield_pct":59.17728026480629},"raw":{"achieved_repeat_pct":0.0,"achieved_review_pct":19.80000970826659,"attempts":0.0,"available":7178.0,"capture_judges":22,"capture_pct":28.390525230136895,"hits":1950.2,"missing":0.0,"n":20601.0,"reviews":4079.0,"yield_pct":47.860134411577}},"repeat":40,"review":20}],"interval":[-0.04285422916947601,3.175548196437459]},"mt_bench":{"grid":[{"policies":{"all":{"achieved_repeat_pct":100.0,"achieved_review_pct":4.936787404017684,"attempts":25786.0,"available":11695.0,"capture_judges":22,"capture_pct":6.249393635204938,"hits":731.6,"missing":375.0,"n":25786.0,"reviews":1273.0,"yield_pct":57.59105073319445},"confidence":{"achieved_repeat_pct":9.943380128752036,"achieved_review_pct":4.936787404017684,"attempts":2564.0,"available":11695.0,"capture_judges":22,"capture_pct":5.589285224602072,"hits":654.2,"missing":42.7,"n":25786.0,"reviews":1273.0,"yield_pct":51.61723877767589},"learned":{"achieved_repeat_pct":9.943380128752036,"achieved_review_pct":4.936787404017684,"attempts":2564.0,"available":11695.0,"capture_judges":22,"capture_pct":5.691906953606994,"hits":667.6,"missing":49.2,"n":25786.0,"reviews":1273.0,"yield_pct":52.65554057474603},"none":{"achieved_repeat_pct":0.0,"achieved_review_pct":4.936787404017684,"attempts":0.0,"available":11695.0,"capture_judges":22,"capture_pct":5.0087151508903665,"hits":589.0,"missing":0.0,"n":25786.0,"reviews":1273.0,"yield_pct":46.57888351225735},"random":{"achieved_repeat_pct":9.943380128752036,"achieved_review_pct":4.936787404017684,"attempts":2564.0,"available":11695.0,"capture_judges":22,"capture_pct":5.427222448288557,"hits":639.4,"missing":40.7,"n":25786.0,"reviews":1273.0,"yield_pct":50.46855867037048},"raw":{"achieved_repeat_pct":0.0,"achieved_review_pct":4.936787404017684,"attempts":0.0,"available":11695.0,"capture_judges":22,"capture_pct":6.436175543927326,"hits":739.5,"missing":0.0,"n":25786.0,"reviews":1273.0,"yield_pct":58.31627847340727}},"repeat":10,"review":5},{"policies":{"all":{"achieved_repeat_pct":100.0,"achieved_review_pct":4.936787404017684,"attempts":25786.0,"available":11695.0,"capture_judges":22,"capture_pct":6.249393635204938,"hits":731.6,"missing":375.0,"n":25786.0,"reviews":1273.0,"yield_pct":57.59105073319445},"confidence":{"achieved_repeat_pct":19.944931358101297,"achieved_review_pct":4.936787404017684,"attempts":5143.0,"available":11695.0,"capture_judges":22,"capture_pct":5.866204813891904,"hits":682.0,"missing":83.1,"n":25786.0,"reviews":1273.0,"yield_pct":53.77152998509392},"learned":{"achieved_repeat_pct":19.944931358101297,"achieved_review_pct":4.936787404017684,"attempts":5143.0,"available":11695.0,"capture_judges":22,"capture_pct":5.9191997964473595,"hits":692.0,"missing":80.8,"n":25786.0,"reviews":1273.0,"yield_pct":54.534902808856174},"none":{"achieved_repeat_pct":0.0,"achieved_review_pct":4.936787404017684,"attempts":0.0,"available":11695.0,"capture_judges":22,"capture_pct":5.0087151508903665,"hits":589.0,"missing":0.0,"n":25786.0,"reviews":1273.0,"yield_pct":46.57888351225735},"random":{"achieved_repeat_pct":19.944931358101297,"achieved_review_pct":4.936787404017684,"attempts":5143.0,"available":11695.0,"capture_judges":22,"capture_pct":5.725907748962333,"hits":673.6,"missing":77.1,"n":25786.0,"reviews":1273.0,"yield_pct":53.1091696492647},"raw":{"achieved_repeat_pct":0.0,"achieved_review_pct":4.936787404017684,"attempts":0.0,"available":11695.0,"capture_judges":22,"capture_pct":6.436175543927326,"hits":739.5,"missing":0.0,"n":25786.0,"reviews":1273.0,"yield_pct":58.31627847340727}},"repeat":20,"review":5},{"policies":{"all":{"achieved_repeat_pct":100.0,"achieved_review_pct":4.936787404017684,"attempts":25786.0,"available":11695.0,"capture_judges":22,"capture_pct":6.249393635204938,"hits":731.6,"missing":375.0,"n":25786.0,"reviews":1273.0,"yield_pct":57.59105073319445},"confidence":{"achieved_repeat_pct":39.95966803691926,"achieved_review_pct":4.936787404017684,"attempts":10304.0,"available":11695.0,"capture_judges":22,"capture_pct":6.04843339240669,"hits":705.2,"missing":141.1,"n":25786.0,"reviews":1273.0,"yield_pct":55.56049182969267},"learned":{"achieved_repeat_pct":39.95966803691926,"achieved_review_pct":4.936787404017684,"attempts":10304.0,"available":11695.0,"capture_judges":22,"capture_pct":6.030939833123809,"hits":704.5,"missing":143.9,"n":25786.0,"reviews":1273.0,"yield_pct":55.49635321476812},"none":{"achieved_repeat_pct":0.0,"achieved_review_pct":4.936787404017684,"attempts":0.0,"available":11695.0,"capture_judges":22,"capture_pct":5.0087151508903665,"hits":589.0,"missing":0.0,"n":25786.0,"reviews":1273.0,"yield_pct":46.57888351225735},"random":{"achieved_repeat_pct":39.95966803691926,"achieved_review_pct":4.936787404017684,"attempts":10304.0,"available":11695.0,"capture_judges":22,"capture_pct":5.969631307761037,"hits":700.4,"missing":154.2,"n":25786.0,"reviews":1273.0,"yield_pct":55.17261719542627},"raw":{"achieved_repeat_pct":0.0,"achieved_review_pct":4.936787404017684,"attempts":0.0,"available":11695.0,"capture_judges":22,"capture_pct":6.436175543927326,"hits":739.5,"missing":0.0,"n":25786.0,"reviews":1273.0,"yield_pct":58.31627847340727}},"repeat":40,"review":5},{"policies":{"all":{"achieved_repeat_pct":100.0,"achieved_review_pct":9.943380128752036,"attempts":25786.0,"available":11695.0,"capture_judges":22,"capture_pct":13.451903737465381,"hits":1558.7,"missing":375.0,"n":25786.0,"reviews":2564.0,"yield_pct":60.85454819859802},"confidence":{"achieved_repeat_pct":9.943380128752036,"achieved_review_pct":9.943380128752036,"attempts":2564.0,"available":11695.0,"capture_judges":22,"capture_pct":11.516031428862249,"hits":1346.2,"missing":42.7,"n":25786.0,"reviews":2564.0,"yield_pct":52.61769162424877},"learned":{"achieved_repeat_pct":9.943380128752036,"achieved_review_pct":9.943380128752036,"attempts":2564.0,"available":11695.0,"capture_judges":22,"capture_pct":11.790161721502232,"hits":1379.9,"missing":49.0,"n":25786.0,"reviews":2564.0,"yield_pct":54.003131121590506},"none":{"achieved_repeat_pct":0.0,"achieved_review_pct":9.943380128752036,"attempts":0.0,"available":11695.0,"capture_judges":22,"capture_pct":10.710273329050022,"hits":1253.9,"missing":0.0,"n":25786.0,"reviews":2564.0,"yield_pct":49.05895592433075},"random":{"achieved_repeat_pct":9.943380128752036,"achieved_review_pct":9.943380128752036,"attempts":2564.0,"available":11695.0,"capture_judges":22,"capture_pct":11.465142981518609,"hits":1339.8,"missing":40.7,"n":25786.0,"reviews":2564.0,"yield_pct":52.40877320705435},"raw":{"achieved_repeat_pct":0.0,"achieved_review_pct":9.943380128752036,"attempts":0.0,"available":11695.0,"capture_judges":22,"capture_pct":12.637538959490405,"hits":1450.2,"missing":0.0,"n":25786.0,"reviews":2564.0,"yield_pct":56.699057648068006}},"repeat":10,"review":10},{"policies":{"all":{"achieved_repeat_pct":100.0,"achieved_review_pct":9.943380128752036,"attempts":25786.0,"available":11695.0,"capture_judges":22,"capture_pct":13.451903737465381,"hits":1558.7,"missing":375.0,"n":25786.0,"reviews":2564.0,"yield_pct":60.85454819859802},"confidence":{"achieved_repeat_pct":19.944931358101297,"achieved_review_pct":9.943380128752036,"attempts":5143.0,"available":11695.0,"capture_judges":22,"capture_pct":12.25959408596404,"hits":1425.9,"missing":83.1,"n":25786.0,"reviews":2564.0,"yield_pct":55.73780617941355},"learned":{"achieved_repeat_pct":19.944931358101297,"achieved_review_pct":9.943380128752036,"attempts":5143.0,"available":11695.0,"capture_judges":22,"capture_pct":12.461131837332035,"hits":1453.7,"missing":81.1,"n":25786.0,"reviews":2564.0,"yield_pct":56.830675927494966},"none":{"achieved_repeat_pct":0.0,"achieved_review_pct":9.943380128752036,"attempts":0.0,"available":11695.0,"capture_judges":22,"capture_pct":10.710273329050022,"hits":1253.9,"missing":0.0,"n":25786.0,"reviews":2564.0,"yield_pct":49.05895592433075},"random":{"achieved_repeat_pct":19.944931358101297,"achieved_review_pct":9.943380128752036,"attempts":5143.0,"available":11695.0,"capture_judges":22,"capture_pct":12.090846655653573,"hits":1410.9,"missing":77.1,"n":25786.0,"reviews":2564.0,"yield_pct":55.15398699098366},"raw":{"achieved_repeat_pct":0.0,"achieved_review_pct":9.943380128752036,"attempts":0.0,"available":11695.0,"capture_judges":22,"capture_pct":12.637538959490405,"hits":1450.2,"missing":0.0,"n":25786.0,"reviews":2564.0,"yield_pct":56.699057648068006}},"repeat":20,"review":10},{"policies":{"all":{"achieved_repeat_pct":100.0,"achieved_review_pct":9.943380128752036,"attempts":25786.0,"available":11695.0,"capture_judges":22,"capture_pct":13.451903737465381,"hits":1558.7,"missing":375.0,"n":25786.0,"reviews":2564.0,"yield_pct":60.85454819859802},"confidence":{"achieved_repeat_pct":39.95966803691926,"achieved_review_pct":9.943380128752036,"attempts":10304.0,"available":11695.0,"capture_judges":22,"capture_pct":12.941003574366318,"hits":1503.2,"missing":141.1,"n":25786.0,"reviews":2564.0,"yield_pct":58.725396775079695},"learned":{"achieved_repeat_pct":39.95966803691926,"achieved_review_pct":9.943380128752036,"attempts":10304.0,"available":11695.0,"capture_judges":22,"capture_pct":13.12401061354817,"hits":1524.0,"missing":145.5,"n":25786.0,"reviews":2564.0,"yield_pct":59.52729051665439},"none":{"achieved_repeat_pct":0.0,"achieved_review_pct":9.943380128752036,"attempts":0.0,"available":11695.0,"capture_judges":22,"capture_pct":10.710273329050022,"hits":1253.9,"missing":0.0,"n":25786.0,"reviews":2564.0,"yield_pct":49.05895592433075},"random":{"achieved_repeat_pct":39.95966803691926,"achieved_review_pct":9.943380128752036,"attempts":10304.0,"available":11695.0,"capture_judges":22,"capture_pct":12.732512835410153,"hits":1483.3,"missing":154.2,"n":25786.0,"reviews":2564.0,"yield_pct":57.946187658029345},"raw":{"achieved_repeat_pct":0.0,"achieved_review_pct":9.943380128752036,"attempts":0.0,"available":11695.0,"capture_judges":22,"capture_pct":12.637538959490405,"hits":1450.2,"missing":0.0,"n":25786.0,"reviews":2564.0,"yield_pct":56.699057648068006}},"repeat":40,"review":10},{"policies":{"all":{"achieved_repeat_pct":100.0,"achieved_review_pct":19.944931358101297,"attempts":25786.0,"available":11695.0,"capture_judges":22,"capture_pct":28.184494046731,"hits":3242.6,"missing":375.0,"n":25786.0,"reviews":5143.0,"yield_pct":63.053167478010934},"confidence":{"achieved_repeat_pct":9.943380128752036,"achieved_review_pct":19.944931358101297,"attempts":2564.0,"available":11695.0,"capture_judges":22,"capture_pct":24.28880107736293,"hits":2808.5,"missing":42.7,"n":25786.0,"reviews":5143.0,"yield_pct":54.72599698631314},"learned":{"achieved_repeat_pct":9.943380128752036,"achieved_review_pct":19.944931358101297,"attempts":2564.0,"available":11695.0,"capture_judges":22,"capture_pct":24.37900863525656,"hits":2826.7,"missing":43.0,"n":25786.0,"reviews":5143.0,"yield_pct":55.067123879528296},"none":{"achieved_repeat_pct":0.0,"achieved_review_pct":19.944931358101297,"attempts":0.0,"available":11695.0,"capture_judges":22,"capture_pct":23.80746794300122,"hits":2749.0,"missing":0.0,"n":25786.0,"reviews":5143.0,"yield_pct":53.56797521307893},"random":{"achieved_repeat_pct":9.943380128752036,"achieved_review_pct":19.944931358101297,"attempts":2564.0,"available":11695.0,"capture_judges":22,"capture_pct":24.456786092666935,"hits":2824.9,"missing":40.7,"n":25786.0,"reviews":5143.0,"yield_pct":55.03278389235095},"raw":{"achieved_repeat_pct":0.0,"achieved_review_pct":19.944931358101297,"attempts":0.0,"available":11695.0,"capture_judges":22,"capture_pct":25.19995281339076,"hits":2888.4,"missing":0.0,"n":25786.0,"reviews":5143.0,"yield_pct":56.26570507794981}},"repeat":10,"review":20},{"policies":{"all":{"achieved_repeat_pct":100.0,"achieved_review_pct":19.944931358101297,"attempts":25786.0,"available":11695.0,"capture_judges":22,"capture_pct":28.184494046731,"hits":3242.6,"missing":375.0,"n":25786.0,"reviews":5143.0,"yield_pct":63.053167478010934},"confidence":{"achieved_repeat_pct":19.944931358101297,"achieved_review_pct":19.944931358101297,"attempts":5143.0,"available":11695.0,"capture_judges":22,"capture_pct":24.892965015943492,"hits":2878.2,"missing":83.1,"n":25786.0,"reviews":5143.0,"yield_pct":56.10378283668595},"learned":{"achieved_repeat_pct":19.944931358101297,"achieved_review_pct":19.944931358101297,"attempts":5143.0,"available":11695.0,"capture_judges":22,"capture_pct":25.18811923762584,"hits":2918.2,"missing":71.4,"n":25786.0,"reviews":5143.0,"yield_pct":56.860669537655426},"none":{"achieved_repeat_pct":0.0,"achieved_review_pct":19.944931358101297,"attempts":0.0,"available":11695.0,"capture_judges":22,"capture_pct":23.80746794300122,"hits":2749.0,"missing":0.0,"n":25786.0,"reviews":5143.0,"yield_pct":53.56797521307893},"random":{"achieved_repeat_pct":19.944931358101297,"achieved_review_pct":19.944931358101297,"attempts":5143.0,"available":11695.0,"capture_judges":22,"capture_pct":25.114707982295723,"hits":2902.3,"missing":77.1,"n":25786.0,"reviews":5143.0,"yield_pct":56.52366223057862},"raw":{"achieved_repeat_pct":0.0,"achieved_review_pct":19.944931358101297,"attempts":0.0,"available":11695.0,"capture_judges":22,"capture_pct":25.19995281339076,"hits":2888.4,"missing":0.0,"n":25786.0,"reviews":5143.0,"yield_pct":56.26570507794981}},"repeat":20,"review":20},{"policies":{"all":{"achieved_repeat_pct":100.0,"achieved_review_pct":19.944931358101297,"attempts":25786.0,"available":11695.0,"capture_judges":22,"capture_pct":28.184494046731,"hits":3242.6,"missing":375.0,"n":25786.0,"reviews":5143.0,"yield_pct":63.053167478010934},"confidence":{"achieved_repeat_pct":39.95966803691926,"achieved_review_pct":19.944931358101297,"attempts":10304.0,"available":11695.0,"capture_judges":22,"capture_pct":26.09690422173323,"hits":3018.7,"missing":141.1,"n":25786.0,"reviews":5143.0,"yield_pct":58.792366353811865},"learned":{"achieved_repeat_pct":39.95966803691926,"achieved_review_pct":19.944931358101297,"attempts":10304.0,"available":11695.0,"capture_judges":22,"capture_pct":26.221679867719285,"hits":3027.6,"missing":135.7,"n":25786.0,"reviews":5143.0,"yield_pct":58.94506991818591},"none":{"achieved_repeat_pct":0.0,"achieved_review_pct":19.944931358101297,"attempts":0.0,"available":11695.0,"capture_judges":22,"capture_pct":23.80746794300122,"hits":2749.0,"missing":0.0,"n":25786.0,"reviews":5143.0,"yield_pct":53.56797521307893},"random":{"achieved_repeat_pct":39.95966803691926,"achieved_review_pct":19.944931358101297,"attempts":10304.0,"available":11695.0,"capture_judges":22,"capture_pct":26.196518601290983,"hits":3026.8,"missing":154.2,"n":25786.0,"reviews":5143.0,"yield_pct":58.93081281684347},"raw":{"achieved_repeat_pct":0.0,"achieved_review_pct":19.944931358101297,"attempts":0.0,"available":11695.0,"capture_judges":22,"capture_pct":25.19995281339076,"hits":2888.4,"missing":0.0,"n":25786.0,"reviews":5143.0,"yield_pct":56.26570507794981}},"repeat":40,"review":20}],"interval":null}}</script>
+<script>
+(() => {
+  const el = id => document.getElementById(id);
+  const study = JSON.parse(el('study').textContent);
+  if (!study) return;
+  const selected = name => document.querySelector('input[name="' + name + '"]:checked').value;
+  const count = n => n.toLocaleString('en-US', {maximumFractionDigits: 1});
+  const signed = n => (n > 0 ? '+' : '') + n.toFixed(2);
+  function group(title) {
+    const th = document.createElement('th');
+    th.colSpan = 7;
+    th.textContent = title;
+    const row = el('rows').insertRow();
+    row.className = 'group';
+    row.appendChild(th);
+  }
+  function policy(name, p, color) {
+    const row = el('rows').insertRow();
+    const label = document.createElement('th');
+    label.textContent = name;
+    label.scope = 'row';
+    row.appendChild(label);
+    const cell = row.insertCell();
+    cell.innerHTML = '<span class="bar" aria-hidden="true"><i></i></span><span class="score"></span>';
+    cell.querySelector('i').style.width = p.yield_pct + '%';
+    if (color) cell.querySelector('i').style.background = color;
+    cell.querySelector('.score').textContent = p.yield_pct.toFixed(2);
+    row.insertCell().textContent = p.capture_pct == null ? 'N/A' : p.capture_pct.toFixed(1) + '%';
+    for (const key of ['attempts','missing','reviews','hits']) row.insertCell().textContent = count(p[key]);
+  }
+  function update() {
+    const key = selected('dataset'), review = +selected('review'), repeat = +selected('repeat');
+    const data = study[key];
+    const grid = data.grid.find(row => row.review === review && row.repeat === repeat);
+    const primary = key === 'pandalm' && review === 10 && repeat === 20;
+    el('rows').replaceChildren();
+    el('results').hidden = !grid;
+    if (!grid) {
+      el('gap').textContent = '';
+      el('headline').textContent = 'This combination has no verified result.';
+      el('context').textContent = 'Try a different budget.';
+      return;
+    }
+    const p = grid.policies;
+    el('gap').textContent = signed(p.learned.yield_pct - p.random.yield_pct);
+    el('headline').textContent = 'Disagreements per 100 reviews, learned requests minus random requests';
+    let note = primary ? 'Planned comparison.' : 'Exploratory comparison. The planned test uses PandaLM at 10% review and 20% repeats.';
+    if (primary && data.interval) {
+      const [lo, hi] = data.interval;
+      note += ' The approximate 95% interval runs from ' + signed(lo) + ' to ' + signed(hi) + '. ';
+      note += lo > 0 ? 'The learned rule found more disagreements in this replay.' :
+              hi < 0 ? 'The learned rule found fewer disagreements in this replay.' :
+              'The interval includes zero, so the direction is uncertain.';
+      note += ' The interval holds the fitted rules and judges fixed while leaving out one prompt group at a time.';
+    }
+    el('context').textContent = note;
+    group('Same repeat budget and final ranking rule');
+    policy('Learned requests', p.learned, '#086958');
+    policy('Random requests', p.random, '#bb5d2c');
+    policy('Low confidence first', p.confidence, '#526f87');
+    group('Cost comparisons outside the repeat budget');
+    policy('No repeats', p.none);
+    policy('Repeat every grade', p.all);
+    policy('Confidence alone', p.raw);
+  }
+  document.querySelectorAll('input').forEach(input => input.addEventListener('change', update));
+  update();
+  el('pending').hidden = true;
+  el('explorer').hidden = false;
+})();
+</script>
+</body>
+</html>
